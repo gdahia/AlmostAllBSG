@@ -1,0 +1,427 @@
+/-
+Copyright (c) 2026 Gabriel Dahia. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Gabriel Dahia
+-/
+module
+
+public import AlmostAllBSG.EuclideanSpace.Volume
+public import AlmostAllBSG.Shell.Basic
+import AlmostAllBSG.Shell.Lens
+import AlmostAllBSG.Shell.Size
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+
+/-!
+# The sumset of almost all of a thin shell
+
+Let `L` be the set of lattice points of the shell of radii `(1 - η) * M` and `M`. Removing a small
+proportion of `L` removes few elements from `L + L`. This is Proposition 4.2 of Shao, in the
+discrete form of Lemma 5.4.
+
+The proof is a double count. Let `T' ⊆ L` and let `y ∈ (L + L) \ (T' + T')`. Every representation
+`y = x + (y - x)` with `x, y - x ∈ L` uses a point of `L \ T'`, so at least half of the lens of
+representations of `y` consists of removed points. If `‖y‖ ≥ 2 * M - 2 * s`, the lens lies within
+`√(2 * M * s)` of `y / 2`, so a removed point `x` serves only the sums `y` within `2 * √(2 * M * s)`
+of `2 * x`. Comparing with the lower bound on the size of the lens bounds the number of missing sums
+`y` with `2 * M - 2 * s ≤ ‖y‖ ≤ 2 * M - s`. Summing over `K` dyadic scales `s` covers all missing
+sums except those very close to the outer sphere of radius `2 * M`, which are few by volume.
+
+## Main statements
+
+* `AlmostAllBSG.Shell.exists_forall_card_add_sdiff_add_le`: Lemma 5.4 of Shao.
+-/
+
+@[expose] public section
+
+open Finset
+open scoped Pointwise
+
+namespace AlmostAllBSG.Shell
+
+variable {d M : ℕ} {η : ℝ}
+
+/-- If `y ∉ T' + T'`, then at least half of the representations `y = x + (y - x)` with
+`x, y - x ∈ latticeShell d M η` have `x ∉ T'`. -/
+lemma card_filter_sub_mem_le_two_mul {T' : Finset (Fin d → ℤ)} {y : Fin d → ℤ}
+    (hy : y ∉ T' + T') :
+    #{x ∈ latticeShell d M η | y - x ∈ latticeShell d M η} ≤
+      2 * #{x ∈ latticeShell d M η \ T' | y - x ∈ latticeShell d M η} := by
+  rw [two_mul]
+  nth_rw 2 [← card_image_of_injective _ (sub_right_injective (b := y))]
+  grw [← card_union_le]
+  apply card_le_card
+  intro x hx
+  rw [mem_filter] at hx
+  obtain ⟨hx, hyx⟩ := hx
+  simp only [mem_union, mem_image, mem_filter, mem_sdiff]
+  by_cases hxT : x ∈ T'
+  · refine Or.inl ⟨y - x, ⟨⟨hyx, ?_⟩, by simpa using hx⟩, by simp⟩
+    intro h
+    apply hy
+    simpa using add_mem_add hxT h
+  · exact Or.inr ⟨⟨hx, hxT⟩, hyx⟩
+
+/-- **Double counting.** Let `B ⊆ latticeShell d M η`, and let every `y ∈ Y` satisfy
+`4 * M ^ 2 - ‖toE y‖ ^ 2 ≤ ρ ^ 2`. Then the pairs `(y, x) ∈ Y ×ˢ B` with `y - x` in the shell number
+at most `#B * (2 * ρ + 1) ^ d`, since for each `x` the sums `y` lie within `ρ` of `2 * x`. -/
+lemma sum_card_filter_sub_mem_le {Y B : Finset (Fin d → ℤ)} (hB : B ⊆ latticeShell d M η)
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hY : ∀ y ∈ Y, 4 * M ^ 2 - ‖toE y‖ ^ 2 ≤ ρ ^ 2) :
+    (∑ y ∈ Y, #{x ∈ B | y - x ∈ latticeShell d M η} : ℝ) ≤ #B * (2 * ρ + 1) ^ d := by
+  have h := sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := Y) (t := B)
+    (r := fun y x ↦ y - x ∈ latticeShell d M η)
+  simp only [bipartiteAbove, bipartiteBelow] at h
+  rw [← Nat.cast_sum, h, Nat.cast_sum]
+  grw [sum_le_card_nsmul B _ ((2 * ρ + 1) ^ d)]
+  · simp
+  intro x hx
+  grw [card_le_card (t := {y ∈ Y | dist (toE y) (toE (2 * x)) ≤ ρ})]
+  · exact card_filter_dist_le_le _ _ hρ
+  intro y hy
+  rw [mem_filter] at hy ⊢
+  obtain ⟨hy, hyx⟩ := hy
+  refine ⟨hy, ?_⟩
+  rw [dist_comm, dist_eq_norm, ← toE_sub]
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) hρ two_ne_zero).1
+    ((norm_two_mul_sub_sq_le (hB hx) hyx).trans (hY y hy))
+
+/-- The two parameters of the lens at scale `s`. With `h = min (s / 4) (η * M / 8)` and
+`‖toE y‖ ≤ 2 * M - s`, the outer parameter `b = (M - √d) ^ 2 - (‖toE y‖ / 2 + h) ^ 2` is at least
+`s * M / 8`. -/
+private lemma le_lens_outer (hη : 0 ≤ η) {s : ℝ} (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
+    {y : Fin d → ℤ} (hy : ‖toE y‖ ≤ 2 * M - s) :
+    s * M / 8 ≤ (M - √d) ^ 2 - (‖toE y‖ / 2 + min (s / 4) (η * M / 8)) ^ 2 := by
+  have hsq : (‖toE y‖ / 2 + min (s / 4) (η * M / 8)) ^ 2 ≤ (M - s / 4) ^ 2 := by
+    apply pow_le_pow_left₀ (add_nonneg (by positivity)
+      (le_min (by linarith [Real.sqrt_nonneg d]) (by positivity)))
+    linarith [min_le_left (s / 4) (η * M / 8)]
+  nlinarith [mul_le_mul (by linarith : s / 8 ≤ s / 4 - √d)
+    (by linarith : (M : ℝ) ≤ 2 * M - √d - s / 4) (Nat.cast_nonneg M)
+    (by linarith [Real.sqrt_nonneg d])]
+
+/-- **The lens at scale `s`.** Let `d ≥ 3`, `0 ≤ η ≤ 1`, `0 < c ≤ 1 / 2`, and let the scale `s`
+satisfy `c * η * M ≤ s ≤ 2 * M` and `8 * √d ≤ s`, where `M` is large enough for the gap condition
+`hgap`. Then every lattice point `y` with `‖toE y‖ ≤ 2 * M - s` has at least
+`c * η * M / 4 * unitBallVolume (d - 1) * √(s * M / 8) ^ (d - 3) * (c * η * M ^ 2 / 8)`
+representations `y = x + (y - x)` with `x, y - x` in the shell. -/
+lemma le_card_filter_sub_mem_of_norm_le (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ}
+    (hc : 0 < c) (hc₁ : c ≤ 1 / 2) (hs : c * η * M ≤ s) (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
+    (hgap : η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
+      (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2)
+    {y : Fin d → ℤ} (hy : ‖toE y‖ ≤ 2 * M - s) :
+    c * η * M / 4 * unitBallVolume (d - 1) * √(s * M / 8) ^ (d - 3) * (c * η * M ^ 2 / 8) ≤
+      #{x ∈ latticeShell d M η | y - x ∈ latticeShell d M η} := by
+  have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+  have hb := le_lens_outer hη hs₂ hsd hy
+  have hh₀ : 0 ≤ min (s / 4) (η * M / 8) :=
+    le_min (by linarith [Real.sqrt_nonneg d]) (by positivity)
+  grw [← le_card_filter_sub_mem_latticeShell hd hη₁ (by linarith [Real.sqrt_nonneg d]) y hh₀
+    (by nlinarith [Real.sqrt_nonneg d]) le_rfl le_rfl]
+  have h₁ : c * η * M / 4 ≤ min (s / 4) (η * M / 8) :=
+    le_min (by linarith) (by nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hc₁) hη) hM])
+  have hhY : 3 * min (s / 4) (η * M / 8) * ‖toE y‖ ≤ 3 / 4 * η * M ^ 2 := by
+    nlinarith [mul_le_mul (min_le_right (s / 4) (η * M / 8))
+      (by linarith [Real.sqrt_nonneg d] : ‖toE y‖ ≤ 2 * M) (norm_nonneg _) (by positivity)]
+  have hh2 : min (s / 4) (η * M / 8) ^ 2 ≤ (η * M / 8) ^ 2 :=
+    pow_le_pow_left₀ hh₀ (min_le_right _ _) 2
+  have hcM : 0 ≤ (1 / 2 - c / 8) * (η * M ^ 2) :=
+    mul_nonneg (by linarith) (mul_nonneg hη (sq_nonneg (M : ℝ)))
+  have h₃ : c * η * M ^ 2 / 8 ≤ min ((M - √d) ^ 2 - (‖toE y‖ / 2 + min (s / 4) (η * M / 8)) ^ 2)
+      ((M - √d) ^ 2 - (‖toE y‖ / 2 + min (s / 4) (η * M / 8)) ^ 2 -
+        (((1 - η) * M + √d) ^ 2 + 2 * min (s / 4) (η * M / 8) * ‖toE y‖ - ‖toE y‖ ^ 2 / 4)) :=
+    le_min (by nlinarith [mul_le_mul_of_nonneg_right hs hM]) (by nlinarith)
+  have hV := (unitBallVolume_pos (d - 1)).le
+  gcongr ?_ * _ * √?_ ^ _ * ?_
+
+/-- The multiplicity `(4 * √(2 * M * s) + 1) ^ d` of the double count at scale `s` is at most
+`20 ^ d * (M ^ 3 / 8) * √(s * M / 8) ^ (d - 3)`, for `d ≥ 3`, `s ≤ 2 * M` and
+`1 ≤ 2 * M * s`. -/
+lemma four_mul_sqrt_add_one_pow_le (hd : 3 ≤ d) {s : ℝ} (hs₂ : s ≤ 2 * M)
+    (h1 : 1 ≤ 2 * M * s) :
+    (4 * √(2 * M * s) + 1) ^ d ≤ 20 ^ d * (M ^ 3 / 8) * √(s * M / 8) ^ (d - 3) := by
+  have hq : √(2 * M * s) = 4 * √(s * M / 8) := by
+    rw [(by ring : 2 * (M : ℝ) * s = 4 ^ 2 * (s * M / 8)), Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  have hle : √(s * M / 8) ≤ M / 2 :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith [Nat.cast_nonneg (α := ℝ) M]⟩
+  calc (4 * √(2 * M * s) + 1) ^ d ≤ (20 * √(s * M / 8)) ^ d := by
+        gcongr
+        linarith [Real.one_le_sqrt.2 h1]
+    _ = 20 ^ d * √(s * M / 8) ^ 3 * √(s * M / 8) ^ (d - 3) := by
+        rw [mul_pow, mul_assoc, ← pow_add, Nat.add_sub_cancel' hd]
+    _ ≤ 20 ^ d * (M ^ 3 / 8) * √(s * M / 8) ^ (d - 3) := by
+        grw [hle]
+        ring_nf
+        rfl
+
+/-- A sum `y` with `2 * M - 2 * s ≤ ‖y‖` has `4 * M ^ 2 - ‖y‖ ^ 2 ≤ (2 * √(2 * M * s)) ^ 2`. -/
+private lemma four_mul_sq_sub_sq_le {s Y : ℝ} (hs : 0 ≤ s) (hY : 2 * M - 2 * s ≤ Y) :
+    4 * M ^ 2 - Y ^ 2 ≤ (2 * √(2 * M * s)) ^ 2 := by
+  rw [mul_pow, Real.sq_sqrt (by positivity)]
+  rcases le_total 0 (2 * M - 2 * s) with h | h
+  · nlinarith [pow_le_pow_left₀ h hY 2]
+  · nlinarith
+
+/-- **The missing sums at one scale.** Under the conditions of
+`le_card_filter_sub_mem_of_norm_le`, let `Y` be a set of sums `y ∉ T' + T'` with
+`2 * M - 2 * s ≤ ‖toE y‖ ≤ 2 * M - s`. Then
+`#Y * (c ^ 2 * η ^ 2 * unitBallVolume (d - 1)) ≤ 8 * 20 ^ d * #(latticeShell d M η \ T')`. -/
+lemma card_mul_le_of_norm_mem_Icc (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ} (hc : 0 < c)
+    (hc₁ : c ≤ 1 / 2) (hs : c * η * M ≤ s) (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
+    (h1 : 1 ≤ 2 * M * s)
+    (hgap : η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
+      (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2)
+    {T' Y : Finset (Fin d → ℤ)} (hYT : ∀ y ∈ Y, y ∉ T' + T')
+    (hY : ∀ y ∈ Y, 2 * M - 2 * s ≤ ‖toE y‖ ∧ ‖toE y‖ ≤ 2 * M - s) :
+    #Y * (c ^ 2 * η ^ 2 * unitBallVolume (d - 1)) ≤ 8 * 20 ^ d * #(latticeShell d M η \ T') := by
+  have hs₀ : 0 ≤ s := by linarith [Real.sqrt_nonneg d]
+  have hM : (0 : ℝ) < M := by nlinarith [Nat.cast_nonneg (α := ℝ) M]
+  have hP : 0 < (M : ℝ) ^ 3 / 32 * √(s * M / 8) ^ (d - 3) := by
+    have : 0 < s := by nlinarith
+    positivity
+  refine le_of_mul_le_mul_right ?_ hP
+  calc (#Y : ℝ) * (c ^ 2 * η ^ 2 * unitBallVolume (d - 1)) * (M ^ 3 / 32 * √(s * M / 8) ^ (d - 3))
+      = ∑ y ∈ Y, c * η * M / 4 * unitBallVolume (d - 1) * √(s * M / 8) ^ (d - 3) *
+          (c * η * M ^ 2 / 8) := by
+        rw [sum_const, nsmul_eq_mul]
+        ring
+    _ ≤ ∑ y ∈ Y, (#{x ∈ latticeShell d M η | y - x ∈ latticeShell d M η} : ℝ) := by
+        gcongr with y hy
+        exact le_card_filter_sub_mem_of_norm_le hd hη hη₁ hc hc₁ hs hs₂ hsd hgap (hY y hy).2
+    _ ≤ ∑ y ∈ Y, (2 * #{x ∈ latticeShell d M η \ T' | y - x ∈ latticeShell d M η} : ℝ) := by
+        gcongr with y hy
+        exact_mod_cast card_filter_sub_mem_le_two_mul (hYT y hy)
+    _ ≤ 2 * (#(latticeShell d M η \ T') * (2 * (2 * √(2 * M * s)) + 1) ^ d) := by
+        rw [← mul_sum]
+        gcongr
+        exact sum_card_filter_sub_mem_le sdiff_subset (by positivity) fun y hy ↦
+          four_mul_sq_sub_sq_le hs₀ (hY y hy).1
+    _ ≤ 8 * 20 ^ d * #(latticeShell d M η \ T') * (M ^ 3 / 32 * √(s * M / 8) ^ (d - 3)) := by
+        grw [(by ring : 2 * (2 * √(2 * M * s)) + 1 = 4 * √(2 * M * s) + 1),
+          four_mul_sqrt_add_one_pow_le hd hs₂ h1]
+        ring_nf
+        rfl
+
+/-- **Dyadic covering.** If `2 * M < 2 ^ K * s₀`, then every sum `y ∈ (L + L) \ (T' + T')` either
+has `2 * M - s₀ < ‖toE y‖`, or lies at some scale `s = 2 ^ k * s₀` with `k < K`, in the sense that
+`2 * M - 2 * s ≤ ‖toE y‖ ≤ 2 * M - s`. -/
+lemma sdiff_subset_union_biUnion {L T' : Finset (Fin d → ℤ)} {s₀ : ℝ} {K : ℕ}
+    (hK : 2 * M < 2 ^ K * s₀) :
+    (L + L) \ (T' + T') ⊆ {y ∈ L + L | 2 * M - s₀ < ‖toE y‖} ∪
+      (range K).biUnion fun k ↦ {y ∈ (L + L) \ (T' + T') |
+        2 * M - 2 * (2 ^ k * s₀) ≤ ‖toE y‖ ∧ ‖toE y‖ ≤ 2 * M - 2 ^ k * s₀} := by
+  intro y hy
+  rw [mem_union, mem_biUnion]
+  by_cases hys : 2 * M - s₀ < ‖toE y‖
+  · exact Or.inl (mem_filter.2 ⟨(mem_sdiff.1 hy).1, hys⟩)
+  right
+  have hP : ∀ k, Nat.findGreatest (fun k ↦ 2 ^ k * s₀ ≤ 2 * M - ‖toE y‖) K < k → k ≤ K →
+      2 * M - ‖toE y‖ < 2 ^ k * s₀ := fun k hk hkK ↦
+    not_le.1 (Nat.findGreatest_is_greatest hk hkK)
+  have hspec := Nat.findGreatest_spec (P := fun k ↦ 2 ^ k * s₀ ≤ 2 * M - ‖toE y‖) (Nat.zero_le K)
+    (by grind)
+  have hlt : Nat.findGreatest (fun k ↦ 2 ^ k * s₀ ≤ 2 * M - ‖toE y‖) K < K := by
+    refine (Nat.findGreatest_le K).lt_of_ne ?_
+    intro h
+    rw [h] at hspec
+    linarith [norm_nonneg (toE y)]
+  refine ⟨_, mem_range.2 hlt, mem_filter.2 ⟨hy, ?_, by linarith⟩⟩
+  have := hP _ (Nat.lt_succ_self _) hlt
+  rw [pow_succ] at this
+  linarith
+
+/-- For `η ≤ 1 / 4` and `20 * √d ≤ η * M`, the gap condition of
+`le_card_filter_sub_mem_of_norm_le` holds. -/
+lemma gap_le (hη : 0 < η) (hη₁ : η ≤ 1 / 4) (hM : 20 * √d ≤ η * M) :
+    η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
+      (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2 := by
+  nlinarith [mul_le_mul_of_nonneg_right hM (Nat.cast_nonneg (α := ℝ) M),
+    mul_le_mul_of_nonneg_right (by nlinarith : η ^ 2 ≤ η / 4) (sq_nonneg (M : ℝ)),
+    mul_nonneg (Real.sqrt_nonneg d) (mul_nonneg hη.le (Nat.cast_nonneg (α := ℝ) M))]
+
+/-- `400 ≤ 400 * d * 2 ^ d` for `d ≥ 1`. -/
+private lemma four_hundred_le (hd : 1 ≤ d) : (400 : ℝ) ≤ 400 * d * 2 ^ d := by
+  nlinarith [(Nat.one_le_cast (α := ℝ)).2 hd, one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := d)]
+
+/-- The scale conditions of `card_mul_le_of_norm_mem_Icc` at the smallest scale
+`s₀ = (400 * d * 2 ^ d)⁻¹ * η * M`, for `M ≥ 8 * √d * (400 * d * 2 ^ d) / η`. -/
+private lemma scale_conditions (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1 / 4)
+    (hM : 8 * √d * (400 * d * 2 ^ d) / η ≤ M) :
+    8 * √d ≤ (400 * d * 2 ^ d : ℝ)⁻¹ * η * M ∧ 8 ≤ (400 * d * 2 ^ d : ℝ)⁻¹ * η * M ∧
+      20 * √d ≤ η * M ∧ (8 : ℝ) ≤ M := by
+  have h400 := four_hundred_le hd
+  have hsd : 1 ≤ √d := Real.one_le_sqrt.2 (by exact_mod_cast hd)
+  rw [div_le_iff₀ hη] at hM
+  have h₁ : 8 * √d ≤ (400 * d * 2 ^ d : ℝ)⁻¹ * η * M := by
+    rw [mul_assoc, inv_mul_eq_div, le_div_iff₀ (by positivity)]
+    linarith
+  exact ⟨h₁, by linarith, by nlinarith, by nlinarith [Nat.cast_nonneg (α := ℝ) M]⟩
+
+/-- The `K` dyadic scales `2 ^ k * s₀` reach past `2 * M`: if `800 * d * 2 ^ d < η * 2 ^ K` and
+`M > 0`, then `2 * M < 2 ^ K * ((400 * d * 2 ^ d)⁻¹ * η * M)`. -/
+private lemma two_mul_lt_two_pow_mul (hd : 1 ≤ d) {K : ℕ} (hK : 800 * d * 2 ^ d < η * 2 ^ K)
+    (hM : (0 : ℝ) < M) :
+    2 * M < 2 ^ K * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M) := by
+  have h400 := four_hundred_le hd
+  calc (2 : ℝ) * M = (400 * d * 2 ^ d : ℝ)⁻¹ * M * (800 * d * 2 ^ d) := by
+        field_simp
+        ring
+    _ < (400 * d * 2 ^ d : ℝ)⁻¹ * M * (η * 2 ^ K) :=
+        mul_lt_mul_of_pos_left hK (mul_pos (by positivity) hM)
+    _ = 2 ^ K * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M) := by ring
+
+/-- The missing sums at the scale `s = 2 ^ k * s₀`, where `s₀ = (400 * d * 2 ^ d)⁻¹ * η * M` and `M`
+satisfies the conclusions of `scale_conditions`. -/
+private lemma card_mul_le_of_scale (hd : 3 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1 / 4)
+    (hs₀ : 8 * √d ≤ (400 * d * 2 ^ d : ℝ)⁻¹ * η * M)
+    (h8' : 8 ≤ (400 * d * 2 ^ d : ℝ)⁻¹ * η * M) (h20 : 20 * √d ≤ η * M) (h8 : (8 : ℝ) ≤ M)
+    (T' : Finset (Fin d → ℤ)) (k : ℕ) :
+    (#{y ∈ (latticeShell d M η + latticeShell d M η) \ (T' + T') |
+      2 * M - 2 * (2 ^ k * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M)) ≤ ‖toE y‖ ∧
+        ‖toE y‖ ≤ 2 * M - 2 ^ k * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M)} : ℝ) *
+      ((400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 * η ^ 2 * unitBallVolume (d - 1)) ≤
+        8 * 20 ^ d * #(latticeShell d M η \ T') := by
+  have hsk : (400 * d * 2 ^ d : ℝ)⁻¹ * η * M ≤ 2 ^ k * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M) :=
+    le_mul_of_one_le_left (by linarith) (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2))
+  by_cases hk : 2 ^ k * ((400 * d * 2 ^ d : ℝ)⁻¹ * η * M) ≤ 2 * M
+  · have hc₁ : (400 * d * 2 ^ d : ℝ)⁻¹ ≤ 1 / 2 := by
+      rw [inv_le_comm₀ (by positivity) (by norm_num)]
+      linarith [four_hundred_le (d := d) (by grind)]
+    refine card_mul_le_of_norm_mem_Icc hd hη.le (by linarith) (by positivity) hc₁ hsk hk
+      (hs₀.trans hsk) (by nlinarith [mul_le_mul h8 (h8'.trans hsk) (by norm_num) (by linarith)])
+      (gap_le hη hη₁ h20) ?_ ?_
+    · intro y hy
+      exact (mem_sdiff.1 (mem_filter.1 hy).1).2
+    · intro y hy
+      exact (mem_filter.1 hy).2
+  · rw [card_eq_zero.2 (filter_eq_empty_iff.2 fun y _ ⟨_, h⟩ ↦ by
+      linarith [norm_nonneg (toE y)])]
+    simp only [CharP.cast_eq_zero, zero_mul]
+    positivity
+
+/-- Summing the bounds at the `K` scales: if each scale has at most
+`8 * 20 ^ d * ε₀ * n / ((400 * d * 2 ^ d)⁻¹ ^ 2 * η ^ 2 * unitBallVolume (d - 1))` missing sums and
+`ε₀` satisfies the smallness condition of `exists_forall_card_add_sdiff_add_le`, then all scales
+together have at most `n / 180` missing sums. -/
+private lemma sum_card_scale_le (hd : 1 ≤ d) (hη : 0 < η) {K : ℕ} {ε₀ : ℝ}
+    (hε₀ : ε₀ * (1440 * K * 20 ^ d * (400 * d * 2 ^ d) ^ 2) ≤ η ^ 2 * unitBallVolume (d - 1))
+    {f : ℕ → ℕ} {n : ℕ}
+    (h : ∀ k ∈ range K, (f k : ℝ) * ((400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 * η ^ 2 *
+      unitBallVolume (d - 1)) ≤ 8 * 20 ^ d * (ε₀ * n)) :
+    180 * (∑ k ∈ range K, f k : ℝ) ≤ n := by
+  have h400 := four_hundred_le hd
+  have hcV : 0 < (400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 * η ^ 2 * unitBallVolume (d - 1) := by
+    have := unitBallVolume_pos (d - 1)
+    positivity
+  refine le_of_mul_le_mul_right ?_ hcV
+  grw [mul_assoc, sum_mul, sum_le_card_nsmul _ _ _ h]
+  rw [card_range, nsmul_eq_mul]
+  calc 180 * (K * (8 * 20 ^ d * (ε₀ * n)))
+      = ε₀ * (1440 * K * 20 ^ d * (400 * d * 2 ^ d) ^ 2) * n * (400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 := by
+        field_simp
+        ring
+    _ ≤ η ^ 2 * unitBallVolume (d - 1) * n * (400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 := by gcongr
+    _ = n * ((400 * d * 2 ^ d : ℝ)⁻¹ ^ 2 * η ^ 2 * unitBallVolume (d - 1)) := by ring
+
+/-- **Lemma 5.4** of Shao: almost all of the shell has almost all of its sumset. Let `d ≥ 3`,
+`0 < η ≤ 1 / 4`, let `K` count enough dyadic scales, `800 * d * 2 ^ d < η * 2 ^ K`, and let `ε₀` be
+small: `ε₀ * (1440 * K * 20 ^ d * (400 * d * 2 ^ d) ^ 2) ≤ η ^ 2 * unitBallVolume (d - 1)`. Then for
+`M` large, removing at most `ε₀ * #L` points from `L = latticeShell d M η` removes at most `#L / 90`
+elements from `L + L`. -/
+theorem exists_forall_card_add_sdiff_add_le (hd : 3 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1 / 4) {K : ℕ}
+    (hK : 800 * d * 2 ^ d < η * 2 ^ K) {ε₀ : ℝ}
+    (hε₀ : ε₀ * (1440 * K * 20 ^ d * (400 * d * 2 ^ d) ^ 2) ≤ η ^ 2 * unitBallVolume (d - 1)) :
+    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ T' : Finset (Fin d → ℤ),
+      #(latticeShell d M η \ T') ≤ ε₀ * #(latticeShell d M η) →
+        90 * #((latticeShell d M η + latticeShell d M η) \ (T' + T')) ≤
+          #(latticeShell d M η) := by
+  obtain ⟨M₁, hM₁⟩ := exists_forall_card_filter_add_le (d := d) (by grind) hη (by linarith)
+  obtain ⟨M₂, hM₂⟩ := exists_nat_ge (8 * √d * (400 * d * 2 ^ d) / η)
+  refine ⟨max M₁ M₂, ?_⟩
+  intro M hM T' hT'
+  obtain ⟨hs₀, h8', h20, h8⟩ := scale_conditions (by grind) hη hη₁
+    (hM₂.trans (by exact_mod_cast le_of_max_le_right hM))
+  have hS := sum_card_scale_le (by grind) hη hε₀ fun k _ ↦
+    (card_mul_le_of_scale hd hη hη₁ hs₀ h8' h20 h8 T' k).trans (by grw [hT'])
+  have hcover := sdiff_subset_union_biUnion (L := latticeShell d M η) (T' := T')
+    (two_mul_lt_two_pow_mul (M := M) (by grind) hK (by linarith))
+  have hout := hM₁ M (le_of_max_le_left hM)
+  rify at hout ⊢
+  grw [card_le_card hcover, card_union_le, card_biUnion_le]
+  push_cast
+  linarith
+
+/-- The cap condition `16 * κ * V_{d-1} * √(2 * κ) ^ (d - 1) ≤ ε₀ * η * V_d` forces `0 ≤ ε₀`. -/
+private lemma nonneg_of_cap {ε₀ κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
+    (hcap : 16 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) ≤ ε₀ * η * unitBallVolume d) :
+    0 ≤ ε₀ := by
+  have hV := unitBallVolume_pos d
+  have hV' := unitBallVolume_pos (d - 1)
+  by_contra h
+  nlinarith [mul_neg_of_neg_of_pos (not_le.1 h) (mul_pos hη hV),
+    mul_nonneg (mul_nonneg hκ.le hV'.le) (pow_nonneg (Real.sqrt_nonneg (2 * κ)) (d - 1))]
+
+/-- Under the cap condition, and with the size and cap bounds of `AlmostAllBSG.Shell.Size`, the
+caps hold at most `ε₀ / 2 * #(latticeShell d M η)` points. -/
+private lemma card_latticeShell_sdiff_trimmedShell_le [NeZero d] {ε₀ κ : ℝ} (hε₀ : 0 ≤ ε₀)
+    (hcap : 16 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) ≤ ε₀ * η * unitBallVolume d)
+    (hcaps : #(latticeShell d M η \ trimmedShell d M η κ) ≤
+      4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d)
+    (hL : η / 2 * unitBallVolume d * M ^ d ≤ #(latticeShell d M η)) :
+    #(latticeShell d M η \ trimmedShell d M η κ) ≤ ε₀ / 2 * #(latticeShell d M η) := by
+  nlinarith [mul_le_mul_of_nonneg_right hcap (pow_nonneg (Nat.cast_nonneg (α := ℝ) M) d),
+    mul_le_mul_of_nonneg_left hL hε₀]
+
+/-- If `T'` misses at most `ε₀ / 2 * #T` points of `T = trimmedShell d M η κ` and the caps hold at
+most `ε₀ / 2 * #L` points of `L = latticeShell d M η`, then `T'` misses at most `ε₀ * #L` points of
+`L`. -/
+private lemma card_latticeShell_sdiff_le [NeZero d] {ε₀ κ : ℝ} (hε₀ : 0 ≤ ε₀)
+    {T' : Finset (Fin d → ℤ)}
+    (hT' : #(trimmedShell d M η κ \ T') ≤ ε₀ / 2 * #(trimmedShell d M η κ))
+    (hcaps : #(latticeShell d M η \ trimmedShell d M η κ) ≤ ε₀ / 2 * #(latticeShell d M η)) :
+    #(latticeShell d M η \ T') ≤ ε₀ * #(latticeShell d M η) := by
+  have hsub : latticeShell d M η \ T' ⊆
+      (latticeShell d M η \ trimmedShell d M η κ) ∪ (trimmedShell d M η κ \ T') := by
+    intro x hx
+    obtain ⟨hxL, hxT'⟩ := mem_sdiff.1 hx
+    by_cases hxT : x ∈ trimmedShell d M η κ
+    · exact mem_union_right _ (mem_sdiff.2 ⟨hxT, hxT'⟩)
+    · exact mem_union_left _ (mem_sdiff.2 ⟨hxL, hxT⟩)
+  grw [card_le_card hsub, card_union_le]
+  push_cast
+  have := card_le_card (trimmedShell_subset (d := d) (M := M) (η := η) (κ := κ))
+  rify at this
+  nlinarith
+
+/-- **Lemma 5.4** of Shao for the trimmed shell. Under the conditions of
+`exists_forall_card_add_sdiff_add_le`, with `ε₀ ≤ 1 / 5`, and if the caps cut off by
+`trimmedShell d M η κ` are small,
+`16 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) ≤ ε₀ * η * unitBallVolume d`, then for `M`
+large, removing at most `ε₀ / 2 * #T` points from `T = trimmedShell d M η κ` removes at most
+`#T / 80` elements from `T + T`. -/
+theorem exists_forall_card_add_sdiff_add_le_trimmedShell [NeZero d] (hd : 3 ≤ d) (hη : 0 < η)
+    (hη₁ : η ≤ 1 / 4) {K : ℕ} (hK : 800 * d * 2 ^ d < η * 2 ^ K) {ε₀ : ℝ}
+    (hε₀ : ε₀ * (1440 * K * 20 ^ d * (400 * d * 2 ^ d) ^ 2) ≤ η ^ 2 * unitBallVolume (d - 1))
+    (hε₀₁ : ε₀ ≤ 1 / 5) {κ : ℝ} (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2)
+    (hcap : 16 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) ≤ ε₀ * η * unitBallVolume d) :
+    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ T' : Finset (Fin d → ℤ),
+      #(trimmedShell d M η κ \ T') ≤ ε₀ / 2 * #(trimmedShell d M η κ) →
+        80 * #((trimmedShell d M η κ + trimmedShell d M η κ) \ (T' + T')) ≤
+          #(trimmedShell d M η κ) := by
+  obtain ⟨M₁, h₁⟩ := exists_forall_card_add_sdiff_add_le hd hη hη₁ hK hε₀
+  obtain ⟨M₂, h₂⟩ := exists_forall_card_latticeShell_sdiff_trimmedShell_le (d := d) (η := η) hκ hκ₁
+  obtain ⟨M₃, h₃⟩ := exists_forall_le_card_latticeShell (d := d) (by grind) hη (by linarith)
+  refine ⟨max M₁ (max M₂ M₃), ?_⟩
+  intro M hM T' hT'
+  have hε₀0 : 0 ≤ ε₀ := nonneg_of_cap hη hκ hcap
+  obtain ⟨hM₁, hM₂₃⟩ := max_le_iff.1 hM
+  have hcaps := card_latticeShell_sdiff_trimmedShell_le hε₀0 hcap
+    (h₂ M (le_of_max_le_left hM₂₃)) (h₃ M (le_of_max_le_right hM₂₃))
+  have hsplit := card_sdiff_add_card_eq_card (trimmedShell_subset (d := d) (M := M) (η := η)
+    (κ := κ))
+  have h90 := h₁ M hM₁ T' (card_latticeShell_sdiff_le hε₀0 hT' hcaps)
+  grw [card_le_card (sdiff_subset_sdiff (add_subset_add trimmedShell_subset trimmedShell_subset)
+    subset_rfl)]
+  rify at h90 hsplit ⊢
+  linarith [mul_le_mul_of_nonneg_right hε₀₁ (Nat.cast_nonneg (α := ℝ) #(latticeShell d M η))]
+
+end AlmostAllBSG.Shell
