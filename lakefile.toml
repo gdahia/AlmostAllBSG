@@ -16,6 +16,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
 
+# The arithmetic triangle removal lemma of Fox and Lovász in `Fin n → ZMod p`.
+[[require]]
+name = "ArithmeticTriangleRemovalInVectorSpaces"
+path = "../ArithmeticTriangleRemovalInVectorSpaces"
+
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
 name = "AlmostAllBSG"

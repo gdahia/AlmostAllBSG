@@ -7,8 +7,11 @@ Discrete Analysis 2019:12, except Corollary 1.2 on sets with $|A + A| \le 3|A| -
 The arithmetic removal lemma in a set of small doubling, the cleanup lemma and the almost-all
 Balog–Szemerédi–Gowers theorem with an explicit modulus come from the maintainer's formalization
 of Bollobás, Leader and Tiba, *Large sumsets from small subsets*. The arithmetic removal lemma in
-$\mathbb{F}_p^n$ with a polynomial threshold, due to Fox and Lovász (Theorem 2.4 of the paper), is
-not proved here: the results in $\mathbb{F}_p^n$ assume it.
+$\mathbb{F}_p^n$ with a polynomial threshold, due to Fox and Lovász (Theorem 2.4 of the paper),
+comes from the maintainer's formalization of Fox and Lovász,
+[*A tight bound for Green's arithmetic triangle removal lemma in vector
+spaces*](https://arxiv.org/abs/1606.01230), in the sibling repository
+`ArithmeticTriangleRemovalInVectorSpaces`.
 
 ## Results
 
@@ -81,39 +84,48 @@ elements from each of $A$, $B$ and $C$ so that no solution remains.
 In the rest of this section, $p$ is a prime, and `ArithmeticRemoval.HasPolynomialRemoval p C`
 says that for every $m$ and $0 < \varepsilon \le 1$, the whole space $\mathbb{F}_p^m$ is
 $(\varepsilon, (\varepsilon/3)^C)$-removable, in the sense of Theorem 4 with $X = \mathbb{F}_p^m$
-and the threshold $(\varepsilon/3)^C$. Fox and Lovász proved it for some $C = C_p$.
+and the threshold $(\varepsilon/3)^C$. The exponent of Fox and Lovász is $C_p = 1 + 1/c_p$, where
+
+$$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right);$$
+
+in Lean, `ArithmeticTriangleRemovalInVectorSpaces.c p` and
+`ArithmeticTriangleRemovalInVectorSpaces.C p`.
 
 **Theorem 8** (`AlmostAllBSG.exists_isAddFreimanIso_card_le`, Proposition 2.2 of the paper). Let
 $X \subseteq \mathbb{F}_p^n$ be nonempty with $|X + X| \le K|X|$. Then for some $m$ there is a
 linear map $\mathbb{F}_p^n \to \mathbb{F}_p^m$ that is a Freiman isomorphism of order 2 from $X$
 onto its image, with $p^m \le pK^4|X|$.
 
-**Theorem 9** (`AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval`, Corollary
-2.6 of the paper). Assume `HasPolynomialRemoval p C`. Then every $X \subseteq \mathbb{F}_p^n$
-with $|X + X| \le K|X|$, where $K \ge 1$, is
-$(\varepsilon, (\varepsilon / (6pK^3))^C)$-removable for $0 < \varepsilon \le 1$.
+**Theorem 9** (`AlmostAllBSG.ArithmeticRemoval.hasPolynomialRemoval_C`, Theorem 2.4 of the paper,
+due to Fox and Lovász). `HasPolynomialRemoval p (C p)` holds. The proof applies Theorem 1 of
+Fox and Lovász, from `ArithmeticTriangleRemovalInVectorSpaces`, to $A$, $B$ and $-C$.
 
-**Theorem 10**
+**Theorem 10** (`AlmostAllBSG.ArithmeticRemoval.isRemovable_rpow_C`, Corollary 2.6 of the paper).
+Every $X \subseteq \mathbb{F}_p^n$ with $|X + X| \le K|X|$, where $K \ge 1$, is
+$(\varepsilon, (\varepsilon / (6pK^3))^{C_p})$-removable for $0 < \varepsilon \le 1$. More
+generally, `HasPolynomialRemoval p C` gives the threshold $(\varepsilon / (6pK^3))^C$
+(`AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval`).
+
+**Theorem 11**
 (`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`,
-Theorem 1.1 of the paper in $\mathbb{F}_p^n$). Assume `HasPolynomialRemoval p C` with $C \ge 0$.
-Then the conclusion of Theorem 1 holds for subsets of $\mathbb{F}_p^n$, $K \ge 1$ and
-$0 < \varepsilon \le 1/2$, with
-$\delta = (\varepsilon / K)^{C (66 + \log_2 p) + 5}$ in place of $\Delta(K, \varepsilon)$. The
-same holds with an explicit modulus `VectorSpace.delta p C K ε` and $0 < \varepsilon \le 1$
+Theorem 1.1 of the paper in $\mathbb{F}_p^n$). The conclusion of Theorem 1 holds for subsets of
+$\mathbb{F}_p^n$, $K \ge 1$ and $0 < \varepsilon \le 1/2$, with
+$\delta = (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}$ in place of $\Delta(K, \varepsilon)$. The
+same holds with an explicit modulus `VectorSpace.delta p (C p) K ε` and $0 < \varepsilon \le 1$
 (`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add`).
 
 In the rest of this section, `IsAlmostAllBSGModulus ℤ K ε δ` says that the conclusion of
 Theorem 1 holds in $\mathbb{Z}$ for every $\Gamma$ with $|\Gamma| \ge (1 - \delta) N^2$ and
 $|A +_\Gamma B| \le KN$.
 
-**Theorem 11** (`AlmostAllBSG.exists_counterexample`, Propositions 5.5 and 5.6 of the paper).
+**Theorem 12** (`AlmostAllBSG.exists_counterexample`, Propositions 5.5 and 5.6 of the paper).
 There is $d_0$ such that for every $d \ge d_0$ and $0 < \nu \le 1$ there are a finite
 $A \subseteq \mathbb{Z}$ and $\Gamma \subseteq A \times A$ with
 $|\Gamma| \ge (1 - 2^{-d^2/4}) |A|^2$ and $|A +_\Gamma A| \le (2 + \nu)|A|$ such that, with
 $\varepsilon = \nu / d^{10d}$, every $A', B' \subseteq A$ with
 $|A'|, |B'| \ge (1 - \varepsilon)|A|$ have $|A' + B'| > |A +_\Gamma A| + \varepsilon |A|$.
 
-**Theorem 12** (`AlmostAllBSG.exists_forall_le_exp_of_isAlmostAllBSGModulus`, Theorem 1.4 of the
+**Theorem 13** (`AlmostAllBSG.exists_forall_le_exp_of_isAlmostAllBSGModulus`, Theorem 1.4 of the
 paper). There are an absolute $c > 0$ and $D_0$ such that if $K > 2$, $\varepsilon > 0$,
 $D = \min(K - 2, 1)/\varepsilon \ge D_0$ and `IsAlmostAllBSGModulus ℤ K ε δ`, then
 
@@ -147,7 +159,7 @@ down to $2 + \nu$.
 | `Cleanup.lean` | Theorem 5 and an elementary covering bound |
 | `AbelianGroup.lean` | $\Delta(L, \eta)$, the restricted sumset and Theorems 1, 2, 3, 6 and 7 |
 | `FreimanModel.lean` | Theorem 8 |
-| `VectorSpace.lean` | The hypothesis `HasPolynomialRemoval`, the polynomial modulus and Theorems 9 and 10 |
+| `VectorSpace.lean` | `HasPolynomialRemoval`, the polynomial modulus and Theorems 9, 10 and 11 |
 | `EuclideanSpace/Volume.lean` | Volumes of balls and of slabs of annuli in Euclidean space |
 | `EuclideanSpace/LatticePoint.lean` | Counting lattice points by volume |
 | `Shell/Basic.lean` | The lattice points of a thin shell, and its trimmed version |
@@ -158,7 +170,7 @@ down to $2 + \nu$.
 | `Digits.lean` | Reading lattice points as integers in base $10M$ |
 | `Padding.lean` | Padding a set of integers by an interval to bring its doubling close to 2 |
 | `Counterexample.lean` | The counterexample with explicit conditions on its parameters |
-| `NonPolynomial.lean` | `IsAlmostAllBSGModulus` and Theorems 11 and 12 |
+| `NonPolynomial.lean` | `IsAlmostAllBSGModulus` and Theorems 12 and 13 |
 
 [formalization.yaml](formalization.yaml) records the sources, the differences from them, the scope,
 and the use of AI coding agents.
@@ -170,14 +182,17 @@ and the use of AI coding agents.
 `Mathlib.Combinatorics.SimpleGraph.Triangle.Removal`. It repeats the library definitions of
 `ArithmeticRemoval.removalConst`, `ArithmeticRemoval.IsRemovable`,
 `ArithmeticRemoval.HasPolynomialRemoval`, `delta`, `restrictedSumset`, `VectorSpace.delta` and
-`IsAlmostAllBSGModulus`, and states Theorems 1 to 12 and the positivity statements as
+`IsAlmostAllBSGModulus`, and the definitions `ArithmeticTriangleRemovalInVectorSpaces.c` and
+`ArithmeticTriangleRemovalInVectorSpaces.C` of the formalization of Fox and Lovász. It states
+Theorems 1 to 13 and the positivity statements as
 `exists_subset_card_add_le_card_restrictedSumset_add'`,
 `exists_forall_exists_subset_card_add_le_card_restrictedSumset_add'`,
 `exists_subset_card_sdiff_le_card_add_le_of_card_le'`, `delta_pos'`,
 `ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne'`,
 `ArithmeticRemoval.removalConst_pos'`, `Cleanup.exists_subset_card_sdiff_le_card_add_le'`,
 `exists_subset_card_add_le_pow_three_mul_div'`, `almostAllBSG_iff_removal'`,
-`exists_isAddFreimanIso_card_le'`, `ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval'`,
+`exists_isAddFreimanIso_card_le'`, `ArithmeticRemoval.hasPolynomialRemoval_C'`,
+`ArithmeticRemoval.isRemovable_rpow_C'`, `ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval'`,
 `VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add'`,
 `VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow'`,
 `exists_counterexample'` and `exists_forall_le_exp_of_isAlmostAllBSGModulus'` with `sorry`.
@@ -190,7 +205,8 @@ submissions.
 ## Build
 
 The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`.
+`lake-manifest.json`. The project depends on `ArithmeticTriangleRemovalInVectorSpaces` through a
+path dependency, so that repository must be checked out next to this one.
 
 ```sh
 lake exe cache get

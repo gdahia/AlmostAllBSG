@@ -14,8 +14,9 @@ project:
     removal lemma in a set of small doubling (Corollary 2.5), a cleanup lemma, the weak version
     Lemma 2.7, and the equivalence with arithmetic removal (Proposition 3.1). In F_p^n it proves
     the dense Freiman model of Proposition 2.2, Corollary 2.6 and Theorem 1.1 with
-    δ = (ε/K)^(C(66 + log₂ p) + 5), assuming the arithmetic removal lemma in F_p^m with threshold
-    (ε/3)^C of Fox and Lovász, which is not proved here. In Z it proves the counterexample of
+    δ = (ε/K)^(C_p(66 + log₂ p) + 5), from the arithmetic removal lemma in F_p^m with threshold
+    (ε/3)^(C_p) of Fox and Lovász (Theorem 2.4), which comes from the maintainer's formalization of
+    their paper. In Z it proves the counterexample of
     Section 5, built from the lattice points of a thin spherical shell in Z^d, and Theorem 1.4:
     there is an absolute c > 0 such that every δ that works in Theorem 1.1 in Z for K > 2 and
     ε > 0 satisfies δ ≤ exp(-c log² D / log² log D), where D = min(K - 2, 1)/ε is large.
@@ -45,10 +46,10 @@ sources:
       abelian group is proved through a cleanup lemma after an elementary covering bound, rather
       than through Freiman models and Proposition 3.1. Corollary 2.5 is proved from the triangle
       removal lemma through the tripartite graph of Král, Serra and Vena, as in the remark after
-      it. In F_p^n, the arithmetic removal lemma of Fox and Lovász (Theorem 2.4 of the paper) is a
-      hypothesis. The counterexample of Section 5 uses the lattice points of a thin spherical
-      shell in Z^d, with its caps in the direction of the first coordinate cut off, in place of a
-      discretized continuous shell. The robust sumset estimate of Lemma 5.4 is proved for these
+      it. In F_p^n, the arithmetic removal lemma of Fox and Lovász (Theorem 2.4 of the paper) is
+      deduced from the formalization of their paper. The counterexample of Section 5 uses the
+      lattice points of a thin spherical shell in Z^d, with its caps in the direction of the first
+      coordinate cut off, in place of a discretized continuous shell. The robust sumset estimate of Lemma 5.4 is proved for these
       lattice points by double counting over dyadic scales, and the lattice points are mapped to
       Z by reading their coordinates as digits in base 10M.
     license: "unknown"
@@ -74,12 +75,13 @@ sources:
     id: "arXiv:1606.01230"
     type: "paper"
     location: "Theorem 1"
-    relationship: "states"
+    relationship: "builds-on"
     note: >-
       Published in Advances in Mathematics 321 (2017), 287-297. Its arithmetic removal lemma in
-      F_p^n with a polynomial threshold is Theorem 2.4 of Shao. The project does not prove it: the
-      predicate ArithmeticRemoval.HasPolynomialRemoval p C states it with threshold (ε/3)^C, and
-      the results in F_p^n assume it. A separate project formalizes it.
+      F_p^n with the threshold (ε/3)^(C_p) is Theorem 2.4 of Shao. The project imports it from the
+      maintainer's formalization ArithmeticTriangleRemovalInVectorSpaces and restates it as
+      ArithmeticRemoval.HasPolynomialRemoval p (C p), for solutions of a + b = c in place of
+      triangles x + y + z = 0 and with each removed set bounded separately.
     license: "unknown"
     author_endorsement: "not-contacted"
 
@@ -99,17 +101,23 @@ related_formalizations:
       The maintainer's formalization of Bollobás, Leader and Tiba, Large sumsets from small
       subsets. The arithmetic removal lemma in a set of small doubling, the cleanup lemma and the
       almost-all Balog–Szemerédi–Gowers theorem with the modulus delta were copied from it, with
-      the namespace renamed, and extended by a removal property as a hypothesis, which the
-      results in F_p^n use.
+      the namespace renamed, and extended by a removal property, which the results in F_p^n use.
+  - id: "ArithmeticTriangleRemovalInVectorSpaces"
+    relationship: "builds-on"
+    note: >-
+      The maintainer's formalization of Fox and Lovász, A tight bound for Green's arithmetic
+      triangle removal lemma in vector spaces, a path dependency of this project. Its Theorem 1,
+      exists_subset_card_sdiff_add_le_of_card_triangles_lt, and its exponents c and C give
+      Theorem 2.4 of Shao.
 
 status:
   scope: >-
     The project proves the results of Shao's paper except Corollary 1.2: Theorem 1.1 in abelian
     groups with an explicit modulus and in the form of the paper, Corollary 2.5, the cleanup lemma,
-    Lemma 2.7 and Proposition 3.1; in F_p^n, Proposition 2.2, Corollary 2.6 and Theorem 1.1 with a
-    polynomial modulus, conditional on the arithmetic removal lemma of Fox and Lovász; and in Z,
-    the counterexample of Section 5 and Theorem 1.4. The sorry counts refer to the library and
-    AlmostAllBSGPalomar/Solution.lean; AlmostAllBSGPalomar/Challenge.lean has fifteen
+    Lemma 2.7 and Proposition 3.1; in F_p^n, Proposition 2.2, Theorem 2.4 (from the formalization
+    of Fox and Lovász), Corollary 2.6 and Theorem 1.1 with a polynomial modulus; and in Z, the
+    counterexample of Section 5 and Theorem 1.4. The sorry counts refer to the library and
+    AlmostAllBSGPalomar/Solution.lean; AlmostAllBSGPalomar/Challenge.lean has seventeen
     placeholders, one for each statement.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -138,7 +146,8 @@ automation:
         repository, to complete them into a full formalization of Shao's paper, to leave the
         arithmetic removal lemma in vector spaces to a separate project that will be imported
         later, and to follow the Palomar submission standards. Later, one instruction to leave
-        Corollary 1.2 to another project, and one to commit the work when finished.
+        Corollary 1.2 to another project, one to commit the work when finished, and one to import
+        the removal lemma once that project was committed.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
@@ -152,11 +161,13 @@ fidelity:
     stated for subsets of a set X with |X + X| ≤ K|X| and the threshold
     ArithmeticRemoval.removalConst K ε, a fixed multiple of Mathlib's triangle removal bound. The
     cleanup lemma assumes |X + Y| ≤ D min(|X|, |Y|) and is not in the paper. In F_p^n the
-    arithmetic removal lemma of Fox and Lovász is the hypothesis HasPolynomialRemoval p C, with
-    threshold (ε/3)^C for 0 < ε ≤ 1 in every F_p^m. Proposition 2.2 gives a linear map that is a
-    Freiman isomorphism of order 2 from X onto its image in F_p^m, with p^m ≤ pK⁴|X|. Corollary
-    2.6 gives the threshold (ε/(6pK³))^C. Theorem 1.1 in F_p^n has
-    δ = (ε/K)^(C(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)). In Z, the
+    arithmetic removal lemma of Fox and Lovász is HasPolynomialRemoval p (C p), with threshold
+    (ε/3)^(C_p) for 0 < ε ≤ 1 in every F_p^m, where C_p = 1 + 1/c_p is the exponent of Fox and
+    Lovász. Proposition 2.2 gives a linear map that is a Freiman isomorphism of order 2 from X
+    onto its image in F_p^m, with p^m ≤ pK⁴|X|. Corollary 2.6 gives the threshold
+    (ε/(6pK³))^(C_p), and (ε/(6pK³))^C for any C with HasPolynomialRemoval p C. Theorem 1.1 in
+    F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)). In
+    Z, the
     counterexample is built from lattice points rather than from a continuous shell, and gives
     δ = 2^(-d²/4) and ε = ν/d^(10d) for all d at least an unspecified d₀ and 0 < ν ≤ 1. Theorem 1.4
     is stated through the predicate IsAlmostAllBSGModulus ℤ K ε δ, which says that the conclusion
@@ -221,17 +232,27 @@ alignment:
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.exists_isAddFreimanIso_card_le in AlmostAllBSG.FreimanModel."
-    - source: "Shao, Corollary 2.6, assuming Theorem 2.4 with threshold (ε/3)^C"
+    - source: "Shao, Theorem 2.4 (Fox and Lovász), with threshold (ε/3)^(C_p)"
+      lean: "AlmostAllBSG.ArithmeticRemoval.hasPolynomialRemoval_C'"
+      module: "AlmostAllBSGPalomar.Challenge"
+      status: "proved"
+      note: "Proved as AlmostAllBSG.ArithmeticRemoval.hasPolynomialRemoval_C in AlmostAllBSG.VectorSpace, from ArithmeticTriangleRemovalInVectorSpaces.exists_subset_card_sdiff_add_le_of_card_triangles_lt."
+    - source: "Shao, Corollary 2.6, with threshold (ε/(6pK³))^(C_p)"
+      lean: "AlmostAllBSG.ArithmeticRemoval.isRemovable_rpow_C'"
+      module: "AlmostAllBSGPalomar.Challenge"
+      status: "proved"
+      note: "Proved as AlmostAllBSG.ArithmeticRemoval.isRemovable_rpow_C in AlmostAllBSG.VectorSpace."
+    - source: "Shao, Corollary 2.6, for any exponent C with HasPolynomialRemoval p C"
       lean: "AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Theorem 1.1 in F_p^n, with δ = VectorSpace.delta p C K ε, assuming Theorem 2.4"
+    - source: "Shao, Theorem 1.1 in F_p^n, with δ = VectorSpace.delta p (C p) K ε"
       lean: "AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Theorem 1.1 in F_p^n, with δ = (ε/K)^(C(66 + log₂ p) + 5), assuming Theorem 2.4"
+    - source: "Shao, Theorem 1.1 in F_p^n, with δ = (ε/K)^(C_p(66 + log₂ p) + 5)"
       lean: "AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
@@ -255,9 +276,12 @@ alignment:
     - source: "The restricted sumset A +_Γ B"
       lean: "AlmostAllBSG.restrictedSumset"
       module: "AlmostAllBSG.AbelianGroup"
-    - source: "Shao, Theorem 2.4 (Fox and Lovász), as a hypothesis"
+    - source: "The arithmetic removal lemma in F_p^m with threshold (ε/3)^C"
       lean: "AlmostAllBSG.ArithmeticRemoval.HasPolynomialRemoval"
       module: "AlmostAllBSG.VectorSpace"
+    - source: "The exponent C_p = 1 + 1/c_p of Fox and Lovász"
+      lean: "ArithmeticTriangleRemovalInVectorSpaces.C"
+      module: "ArithmeticTriangleRemovalInVectorSpaces.MulticoloredSumFree.Exponent"
     - source: "The polynomial modulus in F_p^n"
       lean: "AlmostAllBSG.VectorSpace.delta"
       module: "AlmostAllBSG.VectorSpace"

@@ -22,9 +22,11 @@ Corollary 1.2 on sets with `#(A + A) ≤ 3 * #A - 4`.
 * The ingredients of its proof: the arithmetic removal lemma in a set of small doubling
   (Corollary 2.5), the cleanup lemma, Lemma 2.7 and Proposition 3.1.
 * Theorem 1.1 in `F_p^n` with `δ = (ε / K) ^ O_p(1)`, and the ingredients of its proof:
-  Proposition 2.2 and Corollary 2.6. The arithmetic removal lemma in `F_p^n` with a polynomial
-  threshold (Theorem 2.4 of Shao, due to Fox and Lovász) is not proved: it is the hypothesis
-  `ArithmeticRemoval.HasPolynomialRemoval p C`.
+  Proposition 2.2, Theorem 2.4 and Corollary 2.6. Theorem 2.4 is the arithmetic removal lemma of
+  Fox and Lovász in `F_p^n` with the threshold `(ε / 3) ^ C p`, where `C p = 1 + 1 / c p`; it is
+  stated as `ArithmeticRemoval.HasPolynomialRemoval p (C p)`, and its proof comes from the
+  formalization of Fox and Lovász's paper. The definitions of `c` and `C` are those of that
+  formalization.
 * The counterexample in `ℤ` (Propositions 5.5 and 5.6) and Theorem 1.4: in `ℤ`, the modulus cannot
   be polynomial. The predicate `IsAlmostAllBSGModulus ℤ K ε δ` says that the conclusion of
   Theorem 1.1 holds with the constants `K`, `ε` and `δ`.
@@ -36,6 +38,22 @@ The proofs are in `Solution.lean`.
 
 open Finset Real
 open scoped Pointwise
+
+namespace ArithmeticTriangleRemovalInVectorSpaces
+
+/-- The exponent `c_p` of Kleinberg, Sawin and Speyer, defined by
+`p ^ (1 - c_p) = ⨅ x ∈ (0, 1), x ^ (-(p - 1) / 3) * (1 + x + ⋯ + x ^ (p - 1))`. The numeral is a
+natural number, so that the definition contains no proofs. -/
+noncomputable def c (p : ℕ) : ℝ :=
+  1 - Real.logb p
+    (⨅ x : Set.Ioo (0 : ℝ) 1, (x : ℝ) ^ (-((p : ℝ) - 1) / (3 : ℕ)) * ∑ j ∈ range p, (x : ℝ) ^ j)
+
+/-- The exponent `C_p = 1 + 1 / c_p` of the arithmetic triangle removal lemma of Fox and Lovász
+in `Fin n → ZMod p`. -/
+noncomputable def C (p : ℕ) : ℝ :=
+  1 + 1 / c p
+
+end ArithmeticTriangleRemovalInVectorSpaces
 
 namespace AlmostAllBSG
 
@@ -217,9 +235,16 @@ theorem exists_isAddFreimanIso_card_le' {X : Finset (Fin n → ZMod p)} (hX : X.
         (p : ℝ) ^ m ≤ p * K ^ 4 * #X :=
   sorry
 
-/-- **Corollary 2.6** of Shao. If the arithmetic removal lemma holds in the spaces
-`Fin m → ZMod p` with threshold `(ε / 3) ^ C`, then every subset `X` of `Fin n → ZMod p` with
-`#(X + X) ≤ K * #X`, where `K ≥ 1`, is `(ε, (ε / (6 * p * K ^ 3)) ^ C)`-removable for
+/-- **Theorem 2.4** of Shao, the arithmetic removal lemma of Fox and Lovász: for all `m` and
+`0 < ε ≤ 1`, the whole space `Fin m → ZMod p` is `(ε, (ε / 3) ^ C p)`-removable, where
+`C p = 1 + 1 / c p`. -/
+theorem ArithmeticRemoval.hasPolynomialRemoval_C' :
+    ArithmeticRemoval.HasPolynomialRemoval p (ArithmeticTriangleRemovalInVectorSpaces.C p) :=
+  sorry
+
+/-- **Corollary 2.6** of Shao for any exponent `C`. If the arithmetic removal lemma holds in the
+spaces `Fin m → ZMod p` with threshold `(ε / 3) ^ C`, then every subset `X` of `Fin n → ZMod p`
+with `#(X + X) ≤ K * #X`, where `K ≥ 1`, is `(ε, (ε / (6 * p * K ^ 3)) ^ C)`-removable for
 `0 < ε ≤ 1`. -/
 theorem ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval' {C : ℝ}
     (hrem : ArithmeticRemoval.HasPolynomialRemoval p C) {X : Finset (Fin n → ZMod p)} {K ε : ℝ}
@@ -227,33 +252,41 @@ theorem ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval' {C : ℝ}
     ArithmeticRemoval.IsRemovable X ε ((ε / (6 * p * K ^ 3)) ^ C) :=
   sorry
 
-/-- **Theorem 1.1** of Shao in `F_p^n`, given the arithmetic removal lemma in the spaces
-`Fin m → ZMod p` with threshold `(ε / 3) ^ C`. Let `A` and `B` be subsets of `Fin n → ZMod p` with
+/-- **Corollary 2.6** of Shao. Every subset `X` of `Fin n → ZMod p` with `#(X + X) ≤ K * #X`,
+where `K ≥ 1`, is `(ε, (ε / (6 * p * K ^ 3)) ^ C p)`-removable for `0 < ε ≤ 1`. -/
+theorem ArithmeticRemoval.isRemovable_rpow_C' {X : Finset (Fin n → ZMod p)} {K ε : ℝ}
+    (hK : 1 ≤ K) (hXX : #(X + X) ≤ K * #X) (hε : 0 < ε) (hε₁ : ε ≤ 1) :
+    ArithmeticRemoval.IsRemovable X ε
+      ((ε / (6 * p * K ^ 3)) ^ ArithmeticTriangleRemovalInVectorSpaces.C p) :=
+  sorry
+
+/-- **Theorem 1.1** of Shao in `F_p^n`. Let `A` and `B` be subsets of `Fin n → ZMod p` with
 `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1`, and let `Γ ⊆ A ×ˢ B` have at least
-`(1 - VectorSpace.delta p C K ε) * N ^ 2` pairs. If `#(restrictedSumset Γ) ≤ K * N`, then there
-are `A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
+`(1 - VectorSpace.delta p (C p) K ε) * N ^ 2` pairs. If `#(restrictedSumset Γ) ≤ K * N`, then
+there are `A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
 `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
-theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add' {C : ℝ}
-    (hrem : ArithmeticRemoval.HasPolynomialRemoval p C) {A B : Finset (Fin n → ZMod p)}
-    {Γ : Finset ((Fin n → ZMod p) × (Fin n → ZMod p))} {N : ℕ} {K ε : ℝ} (hA : #A = N)
-    (hB : #B = N) (hK : 1 ≤ K) (hε : 0 < ε) (hε₁ : ε ≤ 1) (hΓ : Γ ⊆ A ×ˢ B)
-    (hΓcard : (1 - VectorSpace.delta p C K ε) * N ^ 2 ≤ #Γ)
+theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add'
+    {A B : Finset (Fin n → ZMod p)} {Γ : Finset ((Fin n → ZMod p) × (Fin n → ZMod p))} {N : ℕ}
+    {K ε : ℝ} (hA : #A = N) (hB : #B = N) (hK : 1 ≤ K) (hε : 0 < ε) (hε₁ : ε ≤ 1)
+    (hΓ : Γ ⊆ A ×ˢ B)
+    (hΓcard : (1 - VectorSpace.delta p (ArithmeticTriangleRemovalInVectorSpaces.C p) K ε) *
+      N ^ 2 ≤ #Γ)
     (hS : #(restrictedSumset Γ) ≤ K * N) :
     ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
       #(A' + B') ≤ #(restrictedSumset Γ) + ε * N :=
   sorry
 
-/-- **Theorem 1.1** of Shao in `F_p^n` with `δ = (ε / K) ^ O_p(1)`, given the arithmetic removal
-lemma in the spaces `Fin m → ZMod p` with threshold `(ε / 3) ^ C` for some `C ≥ 0`. Let `A` and
-`B` be subsets of `Fin n → ZMod p` with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1 / 2`, and let
-`Γ ⊆ A ×ˢ B` have at least `(1 - (ε / K) ^ (C * (66 + logb 2 p) + 5)) * N ^ 2` pairs. If
+/-- **Theorem 1.1** of Shao in `F_p^n` with `δ = (ε / K) ^ O_p(1)`. Let `A` and `B` be subsets of
+`Fin n → ZMod p` with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1 / 2`, and let `Γ ⊆ A ×ˢ B` have at
+least `(1 - (ε / K) ^ (C p * (66 + logb 2 p) + 5)) * N ^ 2` pairs. If
 `#(restrictedSumset Γ) ≤ K * N`, then there are `A' ⊆ A` and `B' ⊆ B` with at least
 `(1 - ε) * N` elements each such that `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
-theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow' {C : ℝ}
-    (hrem : ArithmeticRemoval.HasPolynomialRemoval p C) (hC : 0 ≤ C)
+theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow'
     {A B : Finset (Fin n → ZMod p)} {Γ : Finset ((Fin n → ZMod p) × (Fin n → ZMod p))} {N : ℕ}
     {K ε : ℝ} (hA : #A = N) (hB : #B = N) (hK : 1 ≤ K) (hε : 0 < ε) (hε₁ : ε ≤ 1 / 2)
-    (hΓ : Γ ⊆ A ×ˢ B) (hΓcard : (1 - (ε / K) ^ (C * (66 + Real.logb 2 p) + 5)) * N ^ 2 ≤ #Γ)
+    (hΓ : Γ ⊆ A ×ˢ B)
+    (hΓcard : (1 - (ε / K) ^ (ArithmeticTriangleRemovalInVectorSpaces.C p *
+      (66 + Real.logb 2 p) + 5)) * N ^ 2 ≤ #Γ)
     (hS : #(restrictedSumset Γ) ≤ K * N) :
     ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
       #(A' + B') ≤ #(restrictedSumset Γ) + ε * N :=
