@@ -17,8 +17,8 @@ theorem*, that hold in an arbitrary abelian group: Theorem 1.1, Lemma 2.7 and Pr
 
 For `Γ ⊆ A ×ˢ B`, the restricted sumset `restrictedSumset Γ` is the set of sums `a + b` with
 `(a, b) ∈ Γ`. Theorem 1.1 says that if `#A = #B = N`, `#Γ ≥ (1 - δ) * N ^ 2` and
-`#(restrictedSumset Γ) ≤ K * N`, where `δ` is small in terms of `K` and `ε`, then there are
-`A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each and
+`#(restrictedSumset Γ) ≤ K * N`, where `δ` is small in terms of `K` and `ε`, then there are `A' ⊆ A`
+and `B' ⊆ B` with at least `(1 - ε) * N` elements each and
 `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`.
 
 We first prove a form for sets of unequal sizes, in which `Γ` is the set of pairs whose sum lies in
@@ -64,31 +64,27 @@ noncomputable def delta (L η : ℝ) : ℝ :=
 variable {L η : ℝ}
 
 /-- The modulus is positive. -/
-lemma delta_pos (hL : 1 ≤ L) (hη : 0 < η) : 0 < delta L η := by
-  have := ArithmeticRemoval.removalConst_pos (K := (16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7)
-    (ε := η / ((8 : ℕ) * L ^ 3)) (by positivity) (by positivity)
-  exact lt_min (by positivity) (by positivity)
+lemma delta_pos (hL : 1 ≤ L) (hη : 0 < η) : 0 < delta L η :=
+  lt_min (by positivity)
+    (div_pos (ArithmeticRemoval.removalConst_pos (by positivity) (by positivity)) (by positivity))
 
 /-- The modulus is at most `η / 16`. -/
-lemma delta_le (L η : ℝ) : delta L η ≤ η / 16 :=
-  (min_le_left _ _).trans_eq (by norm_num)
+lemma delta_le (L η : ℝ) : delta L η ≤ η / 16 := by
+  simp [delta]
 
-/-- Four times the modulus lies below the threshold of the sharp cleanup at the doubling
-`4 * L ^ 3` and the deletion proportion `η / 2`. -/
-lemma four_mul_delta_le (hL : 1 ≤ L) :
+/-- Four times the modulus lies below the threshold of the sharp cleanup at the doubling `4 * L ^ 3`
+and the deletion proportion `η / 2`. -/
+lemma four_mul_delta_le (L η : ℝ) :
     4 * delta L η ≤
       ArithmeticRemoval.removalConst (16 * (4 * L ^ 3) ^ 7) (η / 2 / (4 * L ^ 3)) := by
-  have h := min_le_right (η / (16 : ℕ)) (ArithmeticRemoval.removalConst
-    ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7) (η / ((8 : ℕ) * L ^ 3)) / (4 : ℕ))
-  rw [(by field_simp; ring : η / 2 / (4 * L ^ 3) = η / (8 * L ^ 3))]
-  push_cast at h
-  rw [delta]
+  rw [delta, div_div, (by ring : 2 * (4 * L ^ 3) = 8 * L ^ 3)]
   push_cast
+  grw [min_le_right]
   linarith
 
 /-- If `s * (x * y) ≤ 2 * p ^ 3` with `0 ≤ p ≤ L * min x y`, then `s ≤ 2 * L ^ 3 * min x y`. -/
-private lemma le_of_mul_le_two_mul_pow_three {s x y p : ℝ} (hx : 0 < x) (hy : 0 < y)
-    (hs : 0 ≤ s) (hp : 0 ≤ p) (hpL : p ≤ L * min x y) (h : s * (x * y) ≤ 2 * p ^ 3) :
+private lemma le_of_mul_le_two_mul_pow_three {s x y p : ℝ} (hx : 0 < x) (hy : 0 < y) (hs : 0 ≤ s)
+    (hp : 0 ≤ p) (hpL : p ≤ L * min x y) (h : s * (x * y) ≤ 2 * p ^ 3) :
     s ≤ 2 * L ^ 3 * min x y := by
   have hn : 0 < min x y := lt_min hx hy
   refine le_of_mul_le_mul_right ?_ (pow_pos hn 2)
@@ -103,8 +99,8 @@ lemma sub_mul_le_card_of_card_sdiff_le {G : Type*} [DecidableEq G] {X X₁ : Fin
 
 /-- Removing at most `a` elements from `X` and then at most `b` from the result removes at most
 `a + b` elements from `X`. -/
-lemma card_sdiff_le_add {G : Type*} [DecidableEq G] {X X₁ X₀ : Finset G} {a b : ℝ}
-    (hX₁ : X₁ ⊆ X) (hX₀ : X₀ ⊆ X₁) (h₁ : #(X \ X₁) ≤ a) (h₀ : #(X₁ \ X₀) ≤ b) :
+lemma card_sdiff_le_add {G : Type*} [DecidableEq G] {X X₁ X₀ : Finset G} {a b : ℝ} (hX₁ : X₁ ⊆ X)
+    (hX₀ : X₀ ⊆ X₁) (h₁ : #(X \ X₁) ≤ a) (h₀ : #(X₁ \ X₀) ≤ b) :
     #(X \ X₀) ≤ a + b := by
   rw [cast_card_sdiff (hX₀.trans hX₁)]
   rw [cast_card_sdiff hX₁] at h₁
@@ -113,10 +109,10 @@ lemma card_sdiff_le_add {G : Type*} [DecidableEq G] {X X₁ X₀ : Finset G} {a 
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {X Y P : Finset G}
 
-/-- **Pruning.** If at most a `δ` proportion of the pairs of `X ×ˢ Y` have their sum outside `P`,
-where `#P ≤ L * min #X #Y` and `δ ≤ η / 16`, then the covering bound removes at most `η / 2 * #X`
-elements from `X` and at most `η / 2 * #Y` from `Y` and leaves sets `X₁` and `Y₁`, each with at
-least half the elements, with `#(X₁ + Y₁) ≤ 4 * L ^ 3 * min #X₁ #Y₁`. -/
+/-- Pruning by the covering bound. If at most a `δ` proportion of the pairs of `X ×ˢ Y` have their
+sum outside `P`, where `#P ≤ L * min #X #Y` and `δ ≤ η / 16`, then the covering bound removes at
+most `η / 2 * #X` elements from `X` and at most `η / 2 * #Y` from `Y` and leaves sets `X₁` and `Y₁`,
+each with at least half the elements, with `#(X₁ + Y₁) ≤ 4 * L ^ 3 * min #X₁ #Y₁`. -/
 lemma exists_subset_card_add_le_mul_min_of_le (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L)
     (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y) {δ : ℝ} (hδ : 0 < δ) (hδη : δ ≤ η / 16)
     (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
@@ -132,10 +128,9 @@ lemma exists_subset_card_add_le_mul_min_of_le (hX : X.Nonempty) (hY : Y.Nonempty
     rw [mul_min_of_nonneg _ _ zero_le_two]
     exact min_le_min hX₁c hY₁c
   nlinarith [le_of_mul_le_two_mul_pow_three (L := L) (by exact_mod_cast hX.card_pos)
-    (by exact_mod_cast hY.card_pos) (by positivity) (by positivity) hP hS₁,
-    pow_pos (zero_lt_one.trans_le hL) 3]
+    (by exact_mod_cast hY.card_pos) (by positivity) (by positivity) hP hS₁, one_le_pow₀ (n := 3) hL]
 
-/-- **Pruning** with the modulus `delta L η`. -/
+/-- Pruning by the covering bound, with the modulus `delta L η`. -/
 lemma exists_subset_card_add_le_mul_min (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L)
     (hη : 0 < η) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y)
     (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ delta L η * (#X * #Y)) :
@@ -143,16 +138,32 @@ lemma exists_subset_card_add_le_mul_min (hX : X.Nonempty) (hY : Y.Nonempty) (hL 
       (#X : ℝ) ≤ 2 * #X₁ ∧ (#Y : ℝ) ≤ 2 * #Y₁ ∧ #(X₁ + Y₁) ≤ 4 * L ^ 3 * min (#X₁ : ℝ) #Y₁ :=
   exists_subset_card_add_le_mul_min_of_le hX hY hL hη₁ hP (delta_pos hL hη) (delta_le L η) hbad
 
-/-- **The almost-all Balog–Szemerédi–Gowers theorem, for any removal threshold.** Let `X` and `Y`
-be finite nonempty subsets of an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a
-finite set with `#P ≤ L * min #X #Y`. Let `0 < δ ≤ η / 16` be such that every set `Z` with
+omit [AddCommGroup G] [DecidableEq G] in
+/-- A set `X₁` with `#X ≤ 2 * #X₁` is nonempty when `X` is. -/
+private lemma nonempty_of_card_le_two_mul {X₁ : Finset G} (hX : X.Nonempty)
+    (h : (#X : ℝ) ≤ 2 * #X₁) : X₁.Nonempty := by
+  rw [← card_pos, ← Nat.cast_pos (α := ℝ)]
+  linarith [(Nat.cast_pos (α := ℝ)).2 hX.card_pos]
+
+/-- Passing to subsets `X₁ ⊆ X` and `Y₁ ⊆ Y` with at least half the elements each at most quadruples
+the proportion of pairs whose sum lies outside `P`. -/
+private lemma card_filter_add_notMem_le_four_mul {X₁ Y₁ : Finset G} {δ : ℝ} (hδ : 0 ≤ δ)
+    (hX₁ : X₁ ⊆ X) (hY₁ : Y₁ ⊆ Y) (hX₁c : (#X : ℝ) ≤ 2 * #X₁) (hY₁c : (#Y : ℝ) ≤ 2 * #Y₁)
+    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
+    #{p ∈ X₁ ×ˢ Y₁ | p.1 + p.2 ∉ P} ≤ 4 * δ * (#X₁ * #Y₁) := by
+  grw [filter_subset_filter _ (product_subset_product hX₁ hY₁), hbad, hX₁c, hY₁c]
+  linarith
+
+/-- **The almost-all Balog–Szemerédi–Gowers theorem, for any removal threshold.** Let `X` and `Y` be
+finite nonempty subsets of an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a finite
+set with `#P ≤ L * min #X #Y`. Let `0 < δ ≤ η / 16` be such that every set `Z` with
 `#(Z + Z) ≤ 16 * (4 * L ^ 3) ^ 7 * #Z` is `(η / 2 / (4 * L ^ 3), 4 * δ)`-removable. If at most
 `δ * #X * #Y` pairs of `X ×ˢ Y` have their sum outside `P`, then one can remove at most `η * #X`
 elements from `X` and at most `η * #Y` elements from `Y` so that the sumset of the remaining sets
 has at most `#P + η * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le_of_isRemovable (hX : X.Nonempty)
-    (hY : Y.Nonempty) (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y)
-    {δ : ℝ} (hδ : 0 < δ) (hδη : δ ≤ η / 16)
+lemma exists_subset_card_sdiff_le_card_add_le_of_isRemovable (hX : X.Nonempty) (hY : Y.Nonempty)
+    (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y) {δ : ℝ} (hδ : 0 < δ)
+    (hδη : δ ≤ η / 16)
     (hrem : ∀ Z : Finset G, #(Z + Z) ≤ 16 * (4 * L ^ 3) ^ 7 * #Z →
       ArithmeticRemoval.IsRemovable Z (η / 2 / (4 * L ^ 3)) (4 * δ))
     (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
@@ -160,31 +171,23 @@ theorem exists_subset_card_sdiff_le_card_add_le_of_isRemovable (hX : X.Nonempty)
       #(X' + Y') ≤ #P + η * min (#X : ℝ) #Y := by
   obtain ⟨X₁, hX₁, Y₁, hY₁, hX₁d, hY₁d, hX₁c, hY₁c, hS⟩ :=
     exists_subset_card_add_le_mul_min_of_le hX hY hL hη₁ hP hδ hδη hbad
-  have hX₁pos : (0 : ℝ) < #X₁ := by linarith [(Nat.cast_pos (α := ℝ)).2 hX.card_pos]
-  have hY₁pos : (0 : ℝ) < #Y₁ := by linarith [(Nat.cast_pos (α := ℝ)).2 hY.card_pos]
   obtain ⟨X₀, hX₀, Y₀, hY₀, hX₀d, hY₀d, hS₀⟩ :=
-    Cleanup.exists_subset_card_sdiff_le_card_add_le_of_isRemovable (P := P) (D := 4 * L ^ 3)
-      (ρ := η / 2) (δ := 4 * δ) (card_pos.1 (by exact_mod_cast hX₁pos))
-      (card_pos.1 (by exact_mod_cast hY₁pos)) (by nlinarith [one_le_pow₀ (n := 3) hL])
-      (by positivity) hS hrem
-      (by
-        refine (Nat.cast_le.2 (card_le_card (filter_subset_filter _
-          (product_subset_product hX₁ hY₁)))).trans (hbad.trans ?_)
-        nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul hX₁c hY₁c (by positivity)
-          (by positivity)) hδ.le])
-  have hmin₁ : min (#X₁ : ℝ) #Y₁ ≤ min (#X : ℝ) #Y :=
-    min_le_min (by exact_mod_cast card_le_card hX₁) (by exact_mod_cast card_le_card hY₁)
+    Cleanup.exists_subset_card_sdiff_le_card_add_le_of_isRemovable (ρ := η / 2)
+      (nonempty_of_card_le_two_mul hX hX₁c) (nonempty_of_card_le_two_mul hY hY₁c)
+      (by nlinarith [one_le_pow₀ (n := 3) hL]) (by positivity) hS hrem
+      (card_filter_add_notMem_le_four_mul hδ.le hX₁ hY₁ hX₁c hY₁c hbad)
+  have hmin₁ : min (#X₁ : ℝ) #Y₁ ≤ min (#X : ℝ) #Y := by gcongr
   refine ⟨X₀, hX₀.trans hX₁, Y₀, hY₀.trans hY₁, ?_, ?_, ?_⟩
   · nlinarith [card_sdiff_le_add hX₁ hX₀ hX₁d hX₀d, min_le_left (#X : ℝ) #Y]
   · nlinarith [card_sdiff_le_add hY₁ hY₀ hY₁d hY₀d, min_le_right (#X : ℝ) #Y]
   · nlinarith
 
-/-- **The almost-all Balog–Szemerédi–Gowers theorem.** Let `X` and `Y` be finite nonempty subsets
-of an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a finite set with
-`#P ≤ L * min #X #Y`. If at most `delta L η * #X * #Y` pairs of `X ×ˢ Y` have their sum outside
-`P`, then one can remove at most `η * #X` elements from `X` and at most `η * #Y` elements from `Y`
-so that the sumset of the remaining sets has at most `#P + η * min #X #Y` elements. -/
-theorem exists_subset_card_sdiff_le_card_add_le_of_card_le (hX : X.Nonempty) (hY : Y.Nonempty)
+/-- **The almost-all Balog–Szemerédi–Gowers theorem.** Let `X` and `Y` be finite nonempty subsets of
+an abelian group, let `L ≥ 1` and `0 < η ≤ 1`, and let `P` be a finite set with
+`#P ≤ L * min #X #Y`. If at most `delta L η * #X * #Y` pairs of `X ×ˢ Y` have their sum outside `P`,
+then one can remove at most `η * #X` elements from `X` and at most `η * #Y` elements from `Y` so
+that the sumset of the remaining sets has at most `#P + η * min #X #Y` elements. -/
+lemma exists_subset_card_sdiff_le_card_add_le_of_card_le (hX : X.Nonempty) (hY : Y.Nonempty)
     (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y)
     (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ delta L η * (#X * #Y)) :
     ∃ X' ⊆ X, ∃ Y' ⊆ Y, #(X \ X') ≤ η * #X ∧ #(Y \ Y') ≤ η * #Y ∧
@@ -193,7 +196,7 @@ theorem exists_subset_card_sdiff_le_card_add_le_of_card_le (hX : X.Nonempty) (hY
     (delta_pos hL hη) (delta_le L η) ?_ hbad
   intro Z hZ
   exact (ArithmeticRemoval.isRemovable_removalConst (by positivity) hZ (by positivity)).mono
-    (four_mul_delta_le hL)
+    (four_mul_delta_le L η)
 
 /-! ### Restricted sumsets -/
 
@@ -221,10 +224,8 @@ lemma card_filter_add_notMem_restrictedSumset_le {A B : Finset G} {Γ : Finset (
     (hΓ : Γ ⊆ A ×ˢ B) (hΓcard : (1 - δ) * (#A * #B) ≤ #Γ) :
     #{p ∈ A ×ˢ B | p.1 + p.2 ∉ restrictedSumset Γ} ≤ δ * (#A * #B) := by
   have hsub : {p ∈ A ×ˢ B | p.1 + p.2 ∉ restrictedSumset Γ} ⊆ (A ×ˢ B) \ Γ := by
-    intro p hp
-    obtain ⟨hp, hs⟩ := mem_filter.1 hp
-    refine mem_sdiff.2 ⟨hp, fun hΓp ↦ hs ?_⟩
-    exact mem_restrictedSumset.2 ⟨p.1, p.2, hΓp, rfl⟩
+    rintro ⟨a, b⟩ hp
+    grind [mem_restrictedSumset]
   grw [hsub, cast_card_sdiff hΓ, card_product]
   push_cast
   linarith
@@ -232,10 +233,10 @@ lemma card_filter_add_notMem_restrictedSumset_le {A B : Finset G} {Γ : Finset (
 /-! ### Theorem 1.1 -/
 
 /-- **Theorem 1.1** of Shao, the almost-all Balog–Szemerédi–Gowers theorem. Let `A` and `B` be
-subsets of an abelian group with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1`, and let
-`Γ ⊆ A ×ˢ B` have at least `(1 - delta K ε) * N ^ 2` pairs. If
-`#(restrictedSumset Γ) ≤ K * N`, then there are `A' ⊆ A` and `B' ⊆ B` with at least
-`(1 - ε) * N` elements each such that `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
+subsets of an abelian group with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1`, and let `Γ ⊆ A ×ˢ B`
+have at least `(1 - delta K ε) * N ^ 2` pairs. If `#(restrictedSumset Γ) ≤ K * N`, then there are
+`A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
+`#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
 theorem exists_subset_card_add_le_card_restrictedSumset_add {A B : Finset G}
     {Γ : Finset (G × G)} {N : ℕ} {K ε : ℝ} (hA : #A = N) (hB : #B = N) (hK : 1 ≤ K) (hε : 0 < ε)
     (hε₁ : ε ≤ 1) (hΓ : Γ ⊆ A ×ˢ B) (hΓcard : (1 - delta K ε) * N ^ 2 ≤ #Γ)
@@ -248,18 +249,18 @@ theorem exists_subset_card_add_le_card_restrictedSumset_add {A B : Finset G}
   obtain ⟨A', hA', B', hB', hAd, hBd, hS'⟩ :=
     exists_subset_card_sdiff_le_card_add_le_of_card_le (P := restrictedSumset Γ)
       (card_pos.1 (by grind)) (card_pos.1 (by grind)) hK hε hε₁ (by simpa [hA, hB] using hS)
-      (card_filter_add_notMem_restrictedSumset_le hΓ (by rw [hA, hB, ← sq]; exact_mod_cast hΓcard))
+      (card_filter_add_notMem_restrictedSumset_le hΓ (by simpa [hA, hB, sq] using hΓcard))
   refine ⟨A', hA', B', hB', ?_, ?_, ?_⟩
   · simpa [hA] using sub_mul_le_card_of_card_sdiff_le hA' hAd
   · simpa [hB] using sub_mul_le_card_of_card_sdiff_le hB' hBd
   · simpa [hA, hB] using hS'
 
 /-- **Theorem 1.1** of Shao, as stated in the paper. For all `K ≥ 1` and `ε > 0` there is `δ > 0`
-such that, for all subsets `A` and `B` of an abelian group with `#A = #B = N` and every
-`Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs and `#(restrictedSumset Γ) ≤ K * N`, there are
-`A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each and
+such that, for all subsets `A` and `B` of an abelian group with `#A = #B = N` and every `Γ ⊆ A ×ˢ B`
+with at least `(1 - δ) * N ^ 2` pairs and `#(restrictedSumset Γ) ≤ K * N`, there are `A' ⊆ A` and
+`B' ⊆ B` with at least `(1 - ε) * N` elements each and
 `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
-theorem exists_forall_exists_subset_card_add_le_card_restrictedSumset_add {K ε : ℝ} (hK : 1 ≤ K)
+lemma exists_forall_exists_subset_card_add_le_card_restrictedSumset_add {K ε : ℝ} (hK : 1 ≤ K)
     (hε : 0 < ε) :
     ∃ δ > (0 : ℝ), ∀ (A B : Finset G) (Γ : Finset (G × G)) (N : ℕ), #A = N → #B = N → Γ ⊆ A ×ˢ B →
       (1 - δ) * N ^ 2 ≤ #Γ → #(restrictedSumset Γ) ≤ K * N →
@@ -269,8 +270,8 @@ theorem exists_forall_exists_subset_card_add_le_card_restrictedSumset_add {K ε 
   intro A B Γ N hA hB hΓ hΓcard hS
   obtain ⟨A', hA', B', hB', hAc, hBc, hS'⟩ := exists_subset_card_add_le_card_restrictedSumset_add
     hA hB hK (lt_min hε one_pos) (min_le_right _ _) hΓ hΓcard hS
-  have hm : min ε 1 * N ≤ ε * N := by gcongr; exact min_le_left _ _
-  exact ⟨A', hA', B', hB', by linarith, by linarith, by linarith⟩
+  grw [min_le_left ε 1] at hAc hBc hS'
+  exact ⟨A', hA', B', hB', hAc, hBc, hS'⟩
 
 /-! ### Lemma 2.7 -/
 
@@ -299,8 +300,8 @@ private lemma sum_card_filter_notMem_right (A B : Finset G) (Γ : Finset (G × G
 omit [AddCommGroup G] in
 /-- Markov's inequality: if `∑ x ∈ X, f x ≤ δ * N ^ 2`, then at most `√δ * N` elements `x` of `X`
 have `f x > √δ * N`. -/
-private lemma card_sdiff_filter_le_sqrt_mul {X : Finset G} {f : G → ℕ} {N : ℕ} {δ : ℝ}
-    (hδ : 0 < δ) (hN : 0 < N) (hf : ∑ x ∈ X, (f x : ℝ) ≤ δ * N ^ 2) :
+private lemma card_sdiff_filter_le_sqrt_mul {X : Finset G} {f : G → ℕ} {N : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (hN : 0 < N) (hf : ∑ x ∈ X, (f x : ℝ) ≤ δ * N ^ 2) :
     #(X \ {x ∈ X | f x ≤ √δ * N}) ≤ √δ * N := by
   have hlow : #(X \ {x ∈ X | f x ≤ √δ * N}) * (√δ * N) ≤ δ * N ^ 2 := by
     rw [← nsmul_eq_mul]
@@ -323,9 +324,8 @@ private lemma card_product_sdiff_le {A B : Finset G} {Γ : Finset (G × G)} {N :
   linarith
 
 omit [AddCommGroup G] in
-/-- Few elements of `A` have many missing partners: if `Γ ⊆ A ×ˢ B` has at least
-`(1 - δ) * N ^ 2` pairs, then at most `√δ * N` elements of `A` have more than `√δ * N` missing
-partners. -/
+/-- Few elements of `A` have many missing partners: if `Γ ⊆ A ×ˢ B` has at least `(1 - δ) * N ^ 2`
+pairs, then at most `√δ * N` elements of `A` have more than `√δ * N` missing partners. -/
 private lemma card_sdiff_leftRich_le {A B : Finset G} {Γ : Finset (G × G)} {N : ℕ} {δ : ℝ}
     (hA : #A = N) (hB : #B = N) (hδ : 0 < δ) (hN : 0 < N) (hΓ : Γ ⊆ A ×ˢ B)
     (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) : #(A \ leftRich A B Γ (√δ * N)) ≤ √δ * N := by
@@ -334,9 +334,8 @@ private lemma card_sdiff_leftRich_le {A B : Finset G} {Γ : Finset (G × G)} {N 
   exact card_product_sdiff_le hA hB hΓ hΓcard
 
 omit [AddCommGroup G] in
-/-- Few elements of `B` have many missing partners: if `Γ ⊆ A ×ˢ B` has at least
-`(1 - δ) * N ^ 2` pairs, then at most `√δ * N` elements of `B` have more than `√δ * N` missing
-partners. -/
+/-- Few elements of `B` have many missing partners: if `Γ ⊆ A ×ˢ B` has at least `(1 - δ) * N ^ 2`
+pairs, then at most `√δ * N` elements of `B` have more than `√δ * N` missing partners. -/
 private lemma card_sdiff_rightRich_le {A B : Finset G} {Γ : Finset (G × G)} {N : ℕ} {δ : ℝ}
     (hA : #A = N) (hB : #B = N) (hδ : 0 < δ) (hN : 0 < N) (hΓ : Γ ⊆ A ×ˢ B)
     (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) : #(B \ rightRich A B Γ (√δ * N)) ≤ √δ * N := by
@@ -360,14 +359,14 @@ private lemma card_le_card_filter_and_add (X : Finset G) (p q : G → Prop) [Dec
 /-- The pairs `(a, b) ∈ A ×ˢ B'` with `(a', b)`, `(a, b)` and `(a, b')` in `Γ`. Each of them gives
 the representation `a' + b' = (a' + b) + (a + b') - (a + b)` by sums along `Γ`. -/
 private def goodPairs (A B' : Finset G) (Γ : Finset (G × G)) (a' b' : G) : Finset (G × G) :=
-  {p ∈ A ×ˢ {b ∈ B' | (a', b) ∈ Γ} | p ∈ Γ ∧ (p.1, b') ∈ Γ}
+  (A ×ˢ {b ∈ B' | (a', b) ∈ Γ}).filter fun (a, b) ↦ (a, b) ∈ Γ ∧ (a, b') ∈ Γ
 
 /-- The good pairs inject into the representations of `a' + b'` as `s₁ + s₂ - s₃` with
 `s₁, s₂, s₃ ∈ restrictedSumset Γ`. -/
 private lemma card_goodPairs_le (A B' : Finset G) (Γ : Finset (G × G)) (a' b' : G) :
-    #(goodPairs A B' Γ a' b') ≤ #{t ∈ restrictedSumset Γ ×ˢ restrictedSumset Γ ×ˢ
-      restrictedSumset Γ | t.1 + t.2.1 - t.2.2 = a' + b'} := by
-  apply card_le_card_of_injOn (fun (a, b) ↦ (a' + b, a + b', a + b))
+    #(goodPairs A B' Γ a' b') ≤ #((restrictedSumset Γ ×ˢ restrictedSumset Γ ×ˢ
+      restrictedSumset Γ).filter fun (s₁, s₂, s₃) ↦ s₁ + s₂ - s₃ = a' + b') := by
+  apply card_le_card_of_injOn fun (a, b) ↦ (a' + b, a + b', a + b)
   · rintro ⟨a, b⟩ hp
     simp only [goodPairs, mem_coe, mem_filter, mem_product] at hp
     obtain ⟨⟨-, -, hb⟩, hab, hb'⟩ := hp
@@ -386,20 +385,18 @@ private lemma card_goodPairs (A B' : Finset G) (Γ : Finset (G × G)) (a' b' : G
 omit [AddCommGroup G] in
 /-- If `a'` and `b'` have at most `r` missing partners along `Γ` and at most `r` elements of `B`
 have more than `r` missing partners, then there are at least `(N - 2 * r) ^ 2` good pairs. -/
-private lemma sq_le_card_goodPairs {A B : Finset G} {Γ : Finset (G × G)} {N : ℕ} {r : ℝ}
-    {a' b' : G} (hA : #A = N) (hB : #B = N) (hr : 2 * r ≤ N) (ha' : a' ∈ leftRich A B Γ r)
+private lemma sq_le_card_goodPairs {A B : Finset G} {Γ : Finset (G × G)} {N : ℕ} {r : ℝ} {a' b' : G}
+    (hA : #A = N) (hB : #B = N) (hr : 2 * r ≤ N) (ha' : a' ∈ leftRich A B Γ r)
     (hb' : b' ∈ rightRich A B Γ r) (hB' : #(B \ rightRich A B Γ r) ≤ r) :
     (N - 2 * r) ^ 2 ≤ #(goodPairs A (rightRich A B Γ r) Γ a' b') := by
   obtain ⟨-, ha'⟩ := mem_filter.1 ha'
   obtain ⟨-, hb'⟩ := mem_filter.1 hb'
-  have hcommon : ∀ b ∈ {b ∈ rightRich A B Γ r | (a', b) ∈ Γ},
+  have hcommon (b : G) (hb : b ∈ {b ∈ rightRich A B Γ r | (a', b) ∈ Γ}) :
       N - 2 * r ≤ #{a ∈ A | (a, b) ∈ Γ ∧ (a, b') ∈ Γ} := by
-    intro b hb
     obtain ⟨hb, -⟩ := mem_filter.1 hb
     obtain ⟨-, hb⟩ := mem_filter.1 hb
-    have := card_le_card_filter_and_add A (fun a ↦ (a, b) ∈ Γ) (fun a ↦ (a, b') ∈ Γ)
-    rw [hA] at this
-    linarith
+    rw [← hA]
+    linarith [card_le_card_filter_and_add A (fun a ↦ (a, b) ∈ Γ) (fun a ↦ (a, b') ∈ Γ)]
   have hpartners : N - 2 * r ≤ #{b ∈ rightRich A B Γ r | (a', b) ∈ Γ} := by
     have := card_le_card_filter_and_add B (fun b ↦ #{a ∈ A | (a, b) ∉ Γ} ≤ r)
       (fun b ↦ (a', b) ∈ Γ)
@@ -411,7 +408,7 @@ private lemma sq_le_card_goodPairs {A B : Finset G} {Γ : Finset (G × G)} {N : 
 /-- If every element of `T` has at least `m` representations as `s₁ + s₂ - s₃` with
 `s₁, s₂, s₃ ∈ S`, then `#T * m ≤ #S ^ 3`. -/
 private lemma card_mul_le_card_pow_three {T S : Finset G} {m : ℝ}
-    (h : ∀ z ∈ T, m ≤ #{t ∈ S ×ˢ S ×ˢ S | t.1 + t.2.1 - t.2.2 = z}) :
+    (h : ∀ z ∈ T, m ≤ #((S ×ˢ S ×ˢ S).filter fun (s₁, s₂, s₃) ↦ s₁ + s₂ - s₃ = z)) :
     #T * m ≤ #S ^ 3 := by
   rw [← nsmul_eq_mul]
   grw [card_nsmul_le_sum _ _ _ h, ← Nat.cast_sum, sum_card_fiberwise_eq_card_filter,
@@ -424,9 +421,9 @@ subsets of an abelian group with `#A = #B = N`, let `0 < δ < 1 / 4`, and let `�
 least `(1 - δ) * N ^ 2` pairs, with `#(restrictedSumset Γ) ≤ K * N`. Then there are `A' ⊆ A` and
 `B' ⊆ B` with at least `(1 - √δ) * N` elements each and
 `#(A' + B') ≤ K ^ 3 * N / (1 - 2 * √δ) ^ 2`. -/
-theorem exists_subset_card_add_le_pow_three_mul_div {A B : Finset G} {Γ : Finset (G × G)}
-    {N : ℕ} {K δ : ℝ} (hA : #A = N) (hB : #B = N) (hδ : 0 < δ) (hδ₄ : δ < 1 / 4)
-    (hΓ : Γ ⊆ A ×ˢ B) (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) (hS : #(restrictedSumset Γ) ≤ K * N) :
+lemma exists_subset_card_add_le_pow_three_mul_div {A B : Finset G} {Γ : Finset (G × G)} {N : ℕ}
+    {K δ : ℝ} (hA : #A = N) (hB : #B = N) (hδ : 0 < δ) (hδ₄ : δ < 1 / 4) (hΓ : Γ ⊆ A ×ˢ B)
+    (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) (hS : #(restrictedSumset Γ) ≤ K * N) :
     ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - √δ) * N ≤ #A' ∧ (1 - √δ) * N ≤ #B' ∧
       #(A' + B') ≤ K ^ 3 * N / (1 - 2 * √δ) ^ 2 := by
   obtain rfl | hN := N.eq_zero_or_pos
@@ -477,14 +474,14 @@ private lemma le_card_filter_add_notMem {A B C : Finset G} {N : ℕ} {δ : ℝ} 
   push_cast
   linarith
 
-/-- If `Γ ⊆ A ×ˢ B` has at least `(1 - δ) * N ^ 2` pairs, then `a + b = c` has at most
-`δ * N ^ 2` solutions with `a ∈ A`, `b ∈ B` and `c ∈ (A + B) \ restrictedSumset Γ`. -/
+/-- If `Γ ⊆ A ×ˢ B` has at least `(1 - δ) * N ^ 2` pairs, then `a + b = c` has at most `δ * N ^ 2`
+solutions with `a ∈ A`, `b ∈ B` and `c ∈ (A + B) \ restrictedSumset Γ`. -/
 private lemma card_filter_add_eq_sdiff_restrictedSumset_le {A B : Finset G} {Γ : Finset (G × G)}
-    {N : ℕ} {δ : ℝ} (hA : #A = N) (hB : #B = N) (hΓ : Γ ⊆ A ×ˢ B)
-    (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) :
+    {N : ℕ} {δ : ℝ} (hA : #A = N) (hB : #B = N) (hΓ : Γ ⊆ A ×ˢ B) (hΓcard : (1 - δ) * N ^ 2 ≤ #Γ) :
     #{x ∈ A ×ˢ B ×ˢ ((A + B) \ restrictedSumset Γ) | x.1 + x.2.1 = x.2.2} ≤ δ * N ^ 2 := by
   rw [card_filter_add_eq_eq_card_filter_add_mem]
-  convert card_filter_add_notMem_restrictedSumset_le hΓ (by rwa [hA, hB, ← sq]) using 3
+  convert card_filter_add_notMem_restrictedSumset_le hΓ (by simpa [hA, hB, sq] using hΓcard)
+    using 3
   · apply filter_congr
     rintro ⟨a, b⟩ hp
     obtain ⟨ha, hb⟩ := mem_product.1 hp
@@ -493,8 +490,7 @@ private lemma card_filter_add_eq_sdiff_restrictedSumset_le {A B : Finset G} {Γ 
 
 /-- The almost-all Balog–Szemerédi–Gowers property gives the removal property: delete from `C` the
 exceptional set `S` obtained for the pairs of `A ×ˢ B` whose sum misses `C`. -/
-private lemma removal_of_almostAllBSG {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N)
-    (hB : #B = N)
+private lemma removal_of_almostAllBSG {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N) (hB : #B = N)
     (h : ∀ Γ ⊆ A ×ˢ B, (1 - δ) * N ^ 2 ≤ #Γ → ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ S ⊆ A + B,
       (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧ #S ≤ ε * N ∧ A' + B' ⊆ restrictedSumset Γ ∪ S)
     (C : Finset G) (hC : #{x ∈ A ×ˢ B ×ˢ C | x.1 + x.2.1 = x.2.2} ≤ δ * N ^ 2) :
@@ -514,8 +510,7 @@ private lemma removal_of_almostAllBSG {A B : Finset G} {N : ℕ} {ε δ : ℝ} (
 
 /-- The removal property gives the almost-all Balog–Szemerédi–Gowers property: apply it to the set
 `C` of sums of `A + B` outside the restricted sumset, and let `S` be the deleted part of `C`. -/
-private lemma almostAllBSG_of_removal {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N)
-    (hB : #B = N)
+private lemma almostAllBSG_of_removal {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N) (hB : #B = N)
     (h : ∀ C : Finset G, #{x ∈ A ×ˢ B ×ˢ C | x.1 + x.2.1 = x.2.2} ≤ δ * N ^ 2 →
       ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ C' ⊆ C, #(A \ A') ≤ ε * N ∧ #(B \ B') ≤ ε * N ∧
         #(C \ C') ≤ ε * N ∧ ∀ a ∈ A', ∀ b ∈ B', ∀ c ∈ C', a + b ≠ c)
@@ -536,18 +531,16 @@ private lemma almostAllBSG_of_removal {A B : Finset G} {N : ℕ} {ε δ : ℝ} (
     simp only [mem_union, mem_sdiff, add_mem_add (hA' ha) (hB' hb)]
     tauto
 
-/-- **Proposition 3.1** of Shao: the almost-all Balog–Szemerédi–Gowers property of a pair of sets
-is equivalent to the arithmetic removal property relative to it. Let `A` and `B` be subsets of an
-abelian group with `#A = #B = N`, and let `ε` and `δ` be real numbers. The following are
-equivalent.
+/-- **Proposition 3.1** of Shao: the almost-all Balog–Szemerédi–Gowers property of a pair of sets is
+equivalent to the arithmetic removal property relative to it. Let `A` and `B` be subsets of an
+abelian group with `#A = #B = N`, and let `ε` and `δ` be real numbers. The following are equivalent.
 1. For every `Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs there are `A' ⊆ A`, `B' ⊆ B` and
   `S ⊆ A + B` with `#A', #B' ≥ (1 - ε) * N` and `#S ≤ ε * N` such that
   `A' + B' ⊆ restrictedSumset Γ ∪ S`.
 2. For every set `C`, if `a + b = c` has at most `δ * N ^ 2` solutions with `a ∈ A`, `b ∈ B` and
   `c ∈ C`, then one can remove at most `ε * N` elements from each of `A`, `B` and `C` so that no
   solution remains. -/
-theorem almostAllBSG_iff_removal {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N)
-    (hB : #B = N) :
+lemma almostAllBSG_iff_removal {A B : Finset G} {N : ℕ} {ε δ : ℝ} (hA : #A = N) (hB : #B = N) :
     (∀ Γ ⊆ A ×ˢ B, (1 - δ) * N ^ 2 ≤ #Γ → ∃ A' ⊆ A, ∃ B' ⊆ B, ∃ S ⊆ A + B,
       (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧ #S ≤ ε * N ∧
         A' + B' ⊆ restrictedSumset Γ ∪ S) ↔

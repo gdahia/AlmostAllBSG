@@ -21,7 +21,7 @@ of Shao, in the discrete form of Lemma 5.2.
 * `AlmostAllBSG.Shell.norm_sq_le_of_mem_latticeShell`: the common difference of a three-term
   progression in the shell is short.
 * `AlmostAllBSG.Shell.card_filter_add_mem_image_two_mul_le`: a set of lattice points of the shell
-  has at most `#T * (2 * √(2 * η) * M + 1) ^ d` pairs whose sum is twice one of its points.
+  has at most `#T * (2 * (√(2 * η) * M) + 1) ^ d` pairs whose sum is twice one of its points.
 -/
 
 @[expose] public section
@@ -32,40 +32,37 @@ namespace AlmostAllBSG.Shell
 
 variable {d M : ℕ} {η : ℝ}
 
-/-- If `x - y`, `x` and `x + y` lie in the shell of radii `(1 - η) * M` and `M`, where `η ≤ 1`,
-then `‖toE y‖ ^ 2 ≤ 2 * η * M ^ 2`. -/
+/-- If `x - y`, `x` and `x + y` lie in the shell of radii `(1 - η) * M` and `M`, where `η ≤ 1`, then
+`‖toE y‖ ^ 2 ≤ 2 * η * M ^ 2`. -/
 lemma norm_sq_le_of_mem_latticeShell {x y : Fin d → ℤ} (hη₁ : η ≤ 1)
     (hx : x ∈ latticeShell d M η) (hxy : x + y ∈ latticeShell d M η)
     (hxy' : x - y ∈ latticeShell d M η) :
     ‖toE y‖ ^ 2 ≤ 2 * η * M ^ 2 := by
-  rw [mem_latticeShell] at hx hxy hxy'
+  obtain ⟨hx, -⟩ := mem_latticeShell.1 hx
+  obtain ⟨-, hxy⟩ := mem_latticeShell.1 hxy
+  obtain ⟨-, hxy'⟩ := mem_latticeShell.1 hxy'
   rw [toE_add] at hxy
   rw [toE_sub] at hxy'
-  obtain ⟨hx, -⟩ := hx
-  obtain ⟨-, hxy⟩ := hxy
-  obtain ⟨-, hxy'⟩ := hxy'
-  have hlow : 0 ≤ (1 - η) * M := mul_nonneg (by linarith) (Nat.cast_nonneg M)
-  nlinarith [parallelogram_law_with_norm ℝ (toE x) (toE y), mul_le_mul hx hx hlow (norm_nonneg _),
-    mul_le_mul hxy hxy (norm_nonneg _) (Nat.cast_nonneg M),
-    mul_le_mul hxy' hxy' (norm_nonneg _) (Nat.cast_nonneg M), sq_nonneg (η * M)]
+  nlinarith [parallelogram_law_with_norm ℝ (toE x) (toE y),
+    pow_le_pow_left₀ (mul_nonneg (by linarith) M.cast_nonneg) hx 2,
+    pow_le_pow_left₀ (norm_nonneg _) hxy 2, pow_le_pow_left₀ (norm_nonneg _) hxy' 2,
+    sq_nonneg (η * M)]
 
-/-- If `a`, `x` and `b` lie in the shell and `a + b = 2 * x`, then `b` lies within
-`√(2 * η) * M` of `x`. -/
+/-- If `a`, `x` and `b` lie in the shell and `a + b = 2 * x`, then `b` lies within `√(2 * η) * M`
+of `x`. -/
 lemma dist_le_of_add_eq_two_mul {a b x : Fin d → ℤ} (hη₁ : η ≤ 1) (ha : a ∈ latticeShell d M η)
     (hb : b ∈ latticeShell d M η) (hx : x ∈ latticeShell d M η) (hab : 2 * x = a + b) :
     dist (toE b) (toE x) ≤ √(2 * η) * M := by
-  have h := norm_sq_le_of_mem_latticeShell (y := b - x) hη₁ hx (by simpa using hb)
-    (by rwa [(by linear_combination hab : x - (b - x) = a)])
-  rw [dist_eq_norm, ← toE_sub, ← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (Nat.cast_nonneg M),
-    ← Real.sqrt_mul' _ (by positivity)]
-  exact Real.sqrt_le_sqrt h
+  rw [dist_eq_norm, ← toE_sub, ← Real.sqrt_sq M.cast_nonneg, ← Real.sqrt_mul' _ (by positivity)]
+  exact Real.le_sqrt_of_sq_le
+    (norm_sq_le_of_mem_latticeShell hη₁ hx (by simpa using hb) (by grind))
 
 /-- **Few three-term progressions in the shell.** For a set `T` of lattice points of the shell of
-radii `(1 - η) * M` and `M`, where `η ≤ 1`, at most `#T * (2 * √(2 * η) * M + 1) ^ d` pairs
+radii `(1 - η) * M` and `M`, where `η ≤ 1`, at most `#T * (2 * (√(2 * η) * M) + 1) ^ d` pairs
 `(a, b)` of `T` have `a + b = 2 * x` for some `x ∈ T`. -/
 lemma card_filter_add_mem_image_two_mul_le {T : Finset (Fin d → ℤ)} (hT : T ⊆ latticeShell d M η)
     (hη₁ : η ≤ 1) :
-    (#{p ∈ T ×ˢ T | p.1 + p.2 ∈ T.image (2 * ·)} : ℝ) ≤ #T * (2 * (√(2 * η) * M) + 1) ^ d := by
+    #{p ∈ T ×ˢ T | p.1 + p.2 ∈ T.image (2 * ·)} ≤ #T * (2 * (√(2 * η) * M) + 1) ^ d := by
   have hsub : {p ∈ T ×ˢ T | p.1 + p.2 ∈ T.image (2 * ·)} ⊆
       T.biUnion fun x ↦
         {b ∈ T | dist (toE b) (toE x) ≤ √(2 * η) * M}.image fun b ↦ (2 * x - b, b) := by
@@ -77,8 +74,8 @@ lemma card_filter_add_mem_image_two_mul_le {T : Finset (Fin d → ℤ)} (hT : T 
       Prod.ext (by linear_combination hab) rfl⟩
   grw [card_le_card hsub, card_biUnion_le]
   push_cast
-  grw [sum_le_card_nsmul T _ ((2 * (√(2 * η) * M) + 1) ^ d)]
-  · simp
+  rw [← nsmul_eq_mul]
+  apply sum_le_card_nsmul
   intro x _
   grw [card_image_le]
   exact card_filter_dist_le_le _ _ (by positivity)

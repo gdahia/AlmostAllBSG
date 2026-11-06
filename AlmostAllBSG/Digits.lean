@@ -49,22 +49,21 @@ namespace AlmostAllBSG
 
 variable {d M : ℕ}
 
-/-- The additive map sending `z : Fin d → ℤ` to `∑ i, z i * (10 * M) ^ (d - 1 - i)`, which reads
-`z` as the digits of an integer in base `10 * M` with leading digit `z 0`. -/
+/-- The additive map sending `z : Fin d → ℤ` to `∑ i, z i * (10 * M) ^ (d - 1 - i)`, which reads `z`
+as the digits of an integer in base `10 * M` with leading digit `z 0`. -/
 def digits (d M : ℕ) : (Fin d → ℤ) →+ ℤ where
-  toFun z := ∑ i, z i * (10 * M : ℤ) ^ (d - 1 - i : ℕ)
+  toFun z := ∑ i, z i * (10 * M) ^ (d - 1 - i)
   map_zero' := by simp
   map_add' z w := by simp [add_mul, sum_add_distrib]
 
 /-- The value of `digits d M` at `z`. -/
-lemma digits_apply (z : Fin d → ℤ) :
-    digits d M z = ∑ i, z i * (10 * M : ℤ) ^ (d - 1 - i : ℕ) :=
+lemma digits_apply (z : Fin d → ℤ) : digits d M z = ∑ i, z i * (10 * M) ^ (d - 1 - i) :=
   rfl
 
-/-- Splitting off the leading digit: `digits (n + 1) M z = z 0 * (10 * M) ^ n + digits n M w`,
-where `w = Fin.tail z` holds the remaining digits. -/
+/-- Splitting off the leading digit: `digits (n + 1) M z = z 0 * (10 * M) ^ n + digits n M w`, where
+`w = Fin.tail z` holds the remaining digits. -/
 lemma digits_succ {n : ℕ} (z : Fin (n + 1) → ℤ) :
-    digits (n + 1) M z = z 0 * (10 * M : ℤ) ^ n + digits n M (Fin.tail z) := by
+    digits (n + 1) M z = z 0 * (10 * M) ^ n + digits n M (Fin.tail z) := by
   simp only [digits_apply, Fin.sum_univ_succ, Fin.tail]
   congr 2 with i
   grind
@@ -72,7 +71,7 @@ lemma digits_succ {n : ℕ} (z : Fin (n + 1) → ℤ) :
 /-- If `|z i| ≤ c` for all `i`, then `(10 * M - 1) * |digits d M z| ≤ c * ((10 * M) ^ d - 1)`. This
 is the bound `|digits d M z| ≤ c * ((10 * M) ^ d - 1) / (10 * M - 1)` without division. -/
 lemma mul_abs_digits_le (hM : 1 ≤ M) {c : ℤ} {z : Fin d → ℤ} (hz : ∀ i, |z i| ≤ c) :
-    (10 * M - 1 : ℤ) * |digits d M z| ≤ c * ((10 * M : ℤ) ^ d - 1) := by
+    (10 * M - 1) * |digits d M z| ≤ c * ((10 * M) ^ d - 1) := by
   rw [← geom_sum_mul, ← sum_range_reflect, ← Fin.sum_univ_eq_sum_range, ← mul_assoc,
     mul_comm (10 * M - 1 : ℤ)]
   gcongr ?_ * _
@@ -93,18 +92,16 @@ lemma eq_zero_of_digits_eq_zero (hM : 1 ≤ M) {v : Fin d → ℤ} (hv : ∀ i, 
     have h0 : v 0 = 0 := by
       have := mul_abs_digits_le hM (z := Fin.tail v) (fun i ↦ hv i.succ)
       rw [h, abs_neg, abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℤ) ≤ 10 * M)] at this
-      have hpos : (0 : ℤ) < (10 * M) ^ n := by positivity
       rw [← abs_nonpos_iff]
-      nlinarith [mul_pos (by grind : (0 : ℤ) < 10 * M - 1) hpos,
-        mul_nonneg (by grind : (0 : ℤ) ≤ M - 1) hpos.le]
+      nlinarith [mul_pos (by grind : (0 : ℤ) < 10 * M - 1)
+          (by positivity : (0 : ℤ) < (10 * M) ^ n),
+        mul_nonneg (by grind : (0 : ℤ) ≤ M - 1) (by positivity : (0 : ℤ) ≤ (10 * M) ^ n)]
     rw [← Fin.cons_self_tail v, h0,
       ih (v := Fin.tail v) (fun i ↦ hv i.succ) (by simpa [h0] using h)]
-    ext i
-    cases i using Fin.cases <;> simp
+    exact Fin.cons_self_tail 0
 
 /-- For `M ≥ 1`, `digits d M` is injective on the box `[-2 * M, 2 * M] ^ d`. -/
-lemma digits_injOn (hM : 1 ≤ M) :
-    Set.InjOn (digits d M) {z | ∀ i, |z i| ≤ 2 * M} := by
+lemma digits_injOn (hM : 1 ≤ M) : Set.InjOn (digits d M) {z | ∀ i, |z i| ≤ 2 * M} := by
   intro z hz w hw h
   rw [← sub_eq_zero, ← map_sub] at h
   rw [← sub_eq_zero]
@@ -115,14 +112,14 @@ lemma digits_injOn (hM : 1 ≤ M) :
 
 /-- For `M ≥ 1` and `z ∈ [-M, M] ^ d`, `|digits d M z| ≤ (10 * M) ^ d / 9`. -/
 lemma abs_digits_le (hM : 1 ≤ M) {z : Fin d → ℤ} (hz : ∀ i, |z i| ≤ M) :
-    9 * |digits d M z| ≤ (10 * M : ℤ) ^ d := by
-  have := mul_abs_digits_le hM hz
-  nlinarith [mul_nonneg (by grind : (0 : ℤ) ≤ M - 1) (abs_nonneg (digits d M z))]
+    9 * |digits d M z| ≤ (10 * M) ^ d := by
+  nlinarith [mul_abs_digits_le hM hz,
+    mul_nonneg (by grind : (0 : ℤ) ≤ M - 1) (abs_nonneg (digits d M z))]
 
 /-- For `M ≥ 1` and `z ∈ [-M, M] ^ d`, the integer `digits d M z` differs from
 `z 0 * (10 * M) ^ (d - 1)` by at most `(10 * M) ^ (d - 1) / 9`. -/
 lemma abs_digits_sub_le [NeZero d] (hM : 1 ≤ M) {z : Fin d → ℤ} (hz : ∀ i, |z i| ≤ M) :
-    9 * |digits d M z - z 0 * (10 * M : ℤ) ^ (d - 1)| ≤ (10 * M : ℤ) ^ (d - 1) := by
+    9 * |digits d M z - z 0 * (10 * M) ^ (d - 1)| ≤ (10 * M) ^ (d - 1) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne d)
   simpa [digits_succ] using abs_digits_le hM (z := Fin.tail z) (fun i ↦ hz i.succ)
 

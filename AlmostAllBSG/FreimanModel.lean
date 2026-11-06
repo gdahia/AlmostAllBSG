@@ -16,10 +16,10 @@ import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
-# Dense Freiman models of sets of small doubling in `F_p^n`
+# Dense Freiman models of sets of small doubling in `Fin n → ZMod p`
 
 A uniformly random linear map `(Fin n → ZMod p) → (Fin m → ZMod p)` sends a fixed nonzero vector to
-`0` with probability `p ^ (-m)`. Hence a set `S` of fewer than `p ^ m` nonzero vectors avoids the
+`0` with probability `1 / p ^ m`. Hence a set `S` of fewer than `p ^ m` nonzero vectors avoids the
 kernel of some linear map to `Fin m → ZMod p`. Applied to `S = (2 • X - 2 • X) \ {0}` with the
 Plünnecke–Ruzsa bound `#(2 • X - 2 • X) ≤ K ^ 4 * #X`, this gives a Freiman isomorphism of order
 `2` from a set `X` with `#(X + X) ≤ K * #X` onto a subset of `Fin m → ZMod p` of density at least
@@ -45,9 +45,8 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G] {X : Finset G} {K : ℝ}
 
 /-- A nonempty set with `#(X + X) ≤ K * #X` has `K ≥ 1`. -/
 lemma one_le_of_card_add_le (hX : X.Nonempty) (hXX : #(X + X) ≤ K * #X) : 1 ≤ K := by
-  have hX' : (0 : ℝ) < #X := by exact_mod_cast hX.card_pos
-  have hXX' : (#X : ℝ) ≤ #(X + X) := by exact_mod_cast card_le_card_add_left hX
-  nlinarith
+  nlinarith [(by exact_mod_cast hX.card_pos : (0 : ℝ) < #X),
+    (by exact_mod_cast card_le_card_add_left hX : (#X : ℝ) ≤ #(X + X))]
 
 /-- The **Plünnecke–Ruzsa inequality** with a real doubling constant: a nonempty set with
 `#(X + X) ≤ K * #X` has `#(m • X - n • X) ≤ K ^ (m + n) * #X`. -/
@@ -76,11 +75,13 @@ lemma isAddFreimanIso_two_of_forall_map_eq_zero (f : F)
     obtain ⟨c, d, rfl⟩ := Multiset.card_eq_two.1 ht₂
     simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
       Multiset.sum_cons, Multiset.sum_singleton]
-    refine ⟨?_, fun h ↦ by rw [← map_add, h, map_add]⟩
-    intro h
-    have := hf (a + b - c - d) (sub_mem_sub (sub_mem_sub (add_mem_add (hs (by simp))
-      (hs (by simp))) (ht (by simp))) (ht (by simp))) (by simp [h])
-    grind
+    constructor
+    · intro h
+      have := hf (a + b - c - d) (sub_mem_sub (sub_mem_sub (add_mem_add (hs (by simp))
+        (hs (by simp))) (ht (by simp))) (ht (by simp))) (by simp [h])
+      grind
+    · intro h
+      rw [← map_add, h, map_add]
 
 end AddCommGroup
 
@@ -96,7 +97,7 @@ private lemma mulVec_addMonoidHomLeft_surjective {v : Fin n → ZMod p} (hv : v 
   ext i
   simp [vecMulVec_mulVec, single_dotProduct, hj]
 
-/-- The matrices that vanish at a fixed nonzero vector are a proportion `p ^ (-m)` of all
+/-- The matrices that vanish at a fixed nonzero vector are a proportion `1 / p ^ m` of all
 matrices. -/
 private lemma card_filter_mulVec_eq_zero_mul {v : Fin n → ZMod p} (hv : v ≠ 0) :
     #{M : Matrix (Fin m) (Fin n) (ZMod p) | M *ᵥ v = 0} * p ^ m =
@@ -106,8 +107,8 @@ private lemma card_filter_mulVec_eq_zero_mul {v : Fin n → ZMod p} (hv : v ≠ 
 
 /-- A set `S` of fewer than `p ^ m` nonzero vectors of `Fin n → ZMod p` avoids the kernel of some
 linear map `(Fin n → ZMod p) → (Fin m → ZMod p)`. The proof counts the linear maps that vanish at a
-fixed nonzero vector: they are a proportion `p ^ (-m)` of all of them. -/
-theorem exists_linearMap_forall_ne_zero {S : Finset (Fin n → ZMod p)} (h0 : 0 ∉ S)
+fixed nonzero vector: they are a proportion `1 / p ^ m` of all of them. -/
+lemma exists_linearMap_forall_ne_zero {S : Finset (Fin n → ZMod p)} (h0 : 0 ∉ S)
     (hS : #S < p ^ m) :
     ∃ f : (Fin n → ZMod p) →ₗ[ZMod p] (Fin m → ZMod p), ∀ s ∈ S, f s ≠ 0 := by
   suffices ∃ M : Matrix (Fin m) (Fin n) (ZMod p), ∀ s ∈ S, M *ᵥ s ≠ 0 by
@@ -118,27 +119,28 @@ theorem exists_linearMap_forall_ne_zero {S : Finset (Fin n → ZMod p)} (h0 : 0 
       S.biUnion fun s ↦ {M | M *ᵥ s = 0} := by
     intro M _
     simpa using h M
-  have hcard := Nat.mul_le_mul_right (p ^ m) ((card_le_card hsub).trans card_biUnion_le)
-  rw [sum_mul, sum_const_nat fun s hs ↦ card_filter_mulVec_eq_zero_mul (ne_of_mem_of_not_mem hs h0),
+  have hcard := Nat.mul_le_mul_right (p ^ m) (card_le_card hsub)
+  grw [card_biUnion_le, sum_mul,
+    sum_const_nat fun s hs ↦ card_filter_mulVec_eq_zero_mul (ne_of_mem_of_not_mem hs h0),
     card_univ] at hcard
   grind [Nat.mul_lt_mul_of_pos_right hS (Fintype.card_pos (α := Matrix (Fin m) (Fin n) (ZMod p)))]
 
 /-- **Proposition 2.2** of Shao. Let `X` be a nonempty subset of `Fin n → ZMod p` with
 `#(X + X) ≤ K * #X`. Then for some `m` there is a linear map `f` to `Fin m → ZMod p` that is a
 Freiman isomorphism of order `2` from `X` onto its image, with `p ^ m ≤ p * K ^ 4 * #X`. -/
-theorem exists_isAddFreimanIso_card_le {X : Finset (Fin n → ZMod p)} (hX : X.Nonempty) {K : ℝ}
+lemma exists_isAddFreimanIso_card_le {X : Finset (Fin n → ZMod p)} (hX : X.Nonempty) {K : ℝ}
     (hXX : #(X + X) ≤ K * #X) :
     ∃ m, ∃ f : (Fin n → ZMod p) →ₗ[ZMod p] (Fin m → ZMod p),
       IsAddFreimanIso 2 (X : Set (Fin n → ZMod p)) (X.image f : Set (Fin m → ZMod p)) f ∧
-        (p : ℝ) ^ m ≤ p * K ^ 4 * #X := by
-  have hS : #(X + X - X - X) ≤ K ^ 4 * #X := by
-    simpa [two_nsmul, sub_sub] using card_nsmul_sub_nsmul_le hX hXX 2 2
+        p ^ m ≤ p * K ^ 4 * #X := by
   obtain ⟨k, hk, hk'⟩ := exists_nat_pow_near (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (one_le_of_card_add_le hX hXX)) (Nat.one_le_cast.2 hX.card_pos))
     (Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt)
-  have hS' : #((X + X - X - X).erase 0) < p ^ (k + 1) := by
-    exact_mod_cast ((Nat.cast_le.2 card_erase_le).trans hS).trans_lt hk'
-  obtain ⟨f, hf⟩ := exists_linearMap_forall_ne_zero (notMem_erase 0 (X + X - X - X)) hS'
+  have hS : (#((X + X - X - X).erase 0) : ℝ) < p ^ (k + 1) := by
+    grw [card_erase_le, ← hk']
+    simpa [two_nsmul, sub_sub] using card_nsmul_sub_nsmul_le hX hXX 2 2
+  obtain ⟨f, hf⟩ := exists_linearMap_forall_ne_zero (notMem_erase 0 (X + X - X - X))
+    (by exact_mod_cast hS)
   refine ⟨k + 1, f, isAddFreimanIso_two_of_forall_map_eq_zero f ?_, ?_⟩
   · intro x hx hfx
     by_contra h

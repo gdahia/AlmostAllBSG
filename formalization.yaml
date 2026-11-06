@@ -4,22 +4,16 @@ version: "v0.4"
 project:
   name: "On an almost all version of the Balog–Szemerédi–Gowers theorem"
   description: >-
-    Lean 4 formalization of the results of Xuancheng Shao, On an almost all version of the
-    Balog–Szemerédi–Gowers theorem (arXiv:1811.10707), except Corollary 1.2. Theorem 1.1 is
-    proved in every abelian group with an explicit modulus: if |A| = |B| = N, Γ ⊆ A × B has at
-    least (1 - δ)N² pairs and the restricted sumset of Γ has at most KN elements, then there are
-    A' ⊆ A and B' ⊆ B with at least (1 - ε)N elements each and |A' + B'| at most the size of the
-    restricted sumset plus εN, where δ is given in terms of Mathlib's triangle removal bound. It is
-    also stated as in the paper. The project proves the ingredients of its proof: the arithmetic
-    removal lemma in a set of small doubling (Corollary 2.5), a cleanup lemma, the weak version
-    Lemma 2.7, and the equivalence with arithmetic removal (Proposition 3.1). In F_p^n it proves
-    the dense Freiman model of Proposition 2.2, Corollary 2.6 and Theorem 1.1 with
-    δ = (ε/K)^(C_p(66 + log₂ p) + 5), from the arithmetic removal lemma in F_p^m with threshold
-    (ε/3)^(C_p) of Fox and Lovász (Theorem 2.4), which comes from the maintainer's formalization of
-    their paper. In Z it proves the counterexample of
-    Section 5, built from the lattice points of a thin spherical shell in Z^d, and Theorem 1.4:
-    there is an absolute c > 0 such that every δ that works in Theorem 1.1 in Z for K > 2 and
-    ε > 0 satisfies δ ≤ exp(-c log² D / log² log D), where D = min(K - 2, 1)/ε is large.
+    Lean 4 formalization of the main results of Xuancheng Shao, On an almost all version of the
+    Balog–Szemerédi–Gowers theorem (arXiv:1811.10707), except Corollary 1.2. Theorem 1.1 is proved
+    in every abelian group with an explicit modulus: if |A| = |B| = N, Γ ⊆ A × B has at least
+    (1 - δ)N² pairs and the restricted sumset of Γ has at most KN elements, then there are A' ⊆ A
+    and B' ⊆ B with at least (1 - ε)N elements each and |A' + B'| at most the size of the
+    restricted sumset plus εN, where δ is given in terms of Mathlib's triangle removal bound. In
+    F_p^n, Theorem 1.1 is proved with δ = (ε/K)^(C_p(66 + log₂ p) + 5), where C_p is the exponent
+    of the arithmetic removal lemma of Fox and Lovász. Theorem 1.4 is proved in Z: there is an
+    absolute c > 0 such that every δ that works in Theorem 1.1 in Z for K > 2 and ε > 0 satisfies
+    δ ≤ exp(-c log² D / log² log D), where D = min(K - 2, 1)/ε is large.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -36,22 +30,16 @@ sources:
       - "Xuancheng Shao"
     id: "arXiv:1811.10707"
     type: "paper"
-    location: >-
-      Theorems 1.1 and 1.4, Proposition 2.2, Corollaries 2.5 and 2.6, Lemma 2.7, Proposition 3.1,
-      and Propositions 5.5 and 5.6 with Lemma 5.4
+    location: "Theorems 1.1 and 1.4"
     relationship: "formalizes"
     note: >-
       Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, on sets with
       |A + A| ≤ 3|A| - 4, is out of scope; it belongs to a separate project. Theorem 1.1 in an
-      abelian group is proved through a cleanup lemma after an elementary covering bound, rather
-      than through Freiman models and Proposition 3.1. Corollary 2.5 is proved from the triangle
-      removal lemma through the tripartite graph of Král, Serra and Vena, as in the remark after
-      it. In F_p^n, the arithmetic removal lemma of Fox and Lovász (Theorem 2.4 of the paper) is
-      deduced from the formalization of their paper. The counterexample of Section 5 uses the
-      lattice points of a thin spherical shell in Z^d, with its caps in the direction of the first
-      coordinate cut off, in place of a discretized continuous shell. The robust sumset estimate of Lemma 5.4 is proved for these
-      lattice points by double counting over dyadic scales, and the lattice points are mapped to
-      Z by reading their coordinates as digits in base 10M.
+      abelian group is proved from the triangle removal lemma and a cleanup lemma, rather than
+      through Freiman models. The counterexample behind Theorem 1.4 uses the lattice points of a
+      thin spherical shell in Z^d, with its caps in the direction of the first coordinate cut off,
+      in place of a discretized continuous shell, and maps them to Z by reading their coordinates
+      as digits in base 10M.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "A combinatorial proof of the removal lemma for groups"
@@ -75,13 +63,12 @@ sources:
     id: "arXiv:1606.01230"
     type: "paper"
     location: "Theorem 1"
-    relationship: "builds-on"
+    relationship: "background"
     note: >-
       Published in Advances in Mathematics 321 (2017), 287-297. Its arithmetic removal lemma in
-      F_p^n with the threshold (ε/3)^(C_p) is Theorem 2.4 of Shao. The project imports it from the
-      maintainer's formalization ArithmeticTriangleRemovalInVectorSpaces and restates it as
-      ArithmeticRemoval.HasPolynomialRemoval p (C p), for solutions of a + b = c in place of
-      triangles x + y + z = 0 and with each removed set bounded separately.
+      F_p^n with the threshold (ε/3)^(C_p) is Theorem 2.4 of Shao, which the proof of Theorem 1.1
+      in F_p^n uses. The project imports it from the maintainer's formalization
+      ArithmeticTriangleRemovalInVectorSpaces.
     license: "unknown"
     author_endorsement: "not-contacted"
 
@@ -89,36 +76,25 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      The statements use finite sets, pointwise sumsets, ZMod p, linear maps, Freiman
-      isomorphisms, real powers, the logarithm and the exponential, and the bound
-      SimpleGraph.triangleRemovalBound of the triangle removal lemma, from Mathlib. The proofs use
-      its triangle removal lemma, tripartite graphs, the Plünnecke–Ruzsa inequality, the volume of
-      Euclidean balls and the Lebesgue measure on Euclidean space. Mathlib has none of the theorems
-      of the paper.
-  - id: "LargeSumsetsFromSmallSubsets"
-    relationship: "builds-on"
-    note: >-
-      The maintainer's formalization of Bollobás, Leader and Tiba, Large sumsets from small
-      subsets. The arithmetic removal lemma in a set of small doubling, the cleanup lemma and the
-      almost-all Balog–Szemerédi–Gowers theorem with the modulus delta were copied from it, with
-      the namespace renamed, and extended by a removal property, which the results in F_p^n use.
+      The statements use finite sets, pointwise sumsets, ZMod p, real powers, the logarithm and
+      the exponential, and the bound SimpleGraph.triangleRemovalBound of the triangle removal
+      lemma, from Mathlib. The proofs use its triangle removal lemma, tripartite graphs, the
+      Plünnecke–Ruzsa inequality, Freiman isomorphisms, the volume of Euclidean balls and the
+      Lebesgue measure on Euclidean space. Mathlib has none of the theorems of the paper.
   - id: "ArithmeticTriangleRemovalInVectorSpaces"
     relationship: "builds-on"
     note: >-
       The maintainer's formalization of Fox and Lovász, A tight bound for Green's arithmetic
       triangle removal lemma in vector spaces, a path dependency of this project. Its Theorem 1,
-      exists_subset_card_sdiff_add_le_of_card_triangles_lt, and its exponents c and C give
-      Theorem 2.4 of Shao.
+      exists_subset_card_sdiff_add_le_of_card_triangles_lt, gives the arithmetic removal lemma in
+      F_p^n used for Theorem 1.1 in F_p^n, and its exponents c and C appear in that statement.
 
 status:
   scope: >-
-    The project proves the results of Shao's paper except Corollary 1.2: Theorem 1.1 in abelian
-    groups with an explicit modulus and in the form of the paper, Corollary 2.5, the cleanup lemma,
-    Lemma 2.7 and Proposition 3.1; in F_p^n, Proposition 2.2, Theorem 2.4 (from the formalization
-    of Fox and Lovász), Corollary 2.6 and Theorem 1.1 with a polynomial modulus; and in Z, the
-    counterexample of Section 5 and Theorem 1.4. The sorry counts refer to the library and
-    AlmostAllBSGPalomar/Solution.lean; AlmostAllBSGPalomar/Challenge.lean has seventeen
-    placeholders, one for each statement.
+    The project proves the main results of Shao's paper except Corollary 1.2: Theorem 1.1 in
+    abelian groups with an explicit modulus, Theorem 1.1 in F_p^n with a polynomial modulus, and
+    Theorem 1.4 in Z. The sorry counts refer to the library and AlmostAllBSGPalomar/Solution.lean;
+    AlmostAllBSGPalomar/Challenge.lean has three placeholders, one for each statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -147,32 +123,27 @@ automation:
         arithmetic removal lemma in vector spaces to a separate project that will be imported
         later, and to follow the Palomar submission standards. Later, one instruction to leave
         Corollary 1.2 to another project, one to commit the work when finished, and one to import
-        the removal lemma once that project was committed.
+        the removal lemma once that project was committed. Later, one instruction to review the
+        project against the Palomar submission and Lean standards and to fix what was found; the
+        maintainer chose to state in Challenge.lean only Theorem 1.1 with the modulus delta,
+        Theorem 1.1 in F_p^n and Theorem 1.4, with the hypothesis of Theorem 1.4 written out.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
     code copied from LargeSumsetsFromSmallSubsets is described in that repository's
-    formalization.yaml. Every proof is checked by Lean.
+    formalization.yaml. Later, the agent reduced Challenge.lean to the main results of the paper,
+    stated Theorem 1.4 without the predicate IsAlmostAllBSGModulus, and ran subagents in parallel
+    on separate files to restyle the library proofs and docstrings. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Theorem 1.1 in an abelian group uses the explicit modulus delta K ε of the Lean code and
-    assumes K ≥ 1 and ε ≤ 1; the form of the paper holds for all K ≥ 1 and ε > 0. Corollary 2.5 is
-    stated for subsets of a set X with |X + X| ≤ K|X| and the threshold
-    ArithmeticRemoval.removalConst K ε, a fixed multiple of Mathlib's triangle removal bound. The
-    cleanup lemma assumes |X + Y| ≤ D min(|X|, |Y|) and is not in the paper. In F_p^n the
-    arithmetic removal lemma of Fox and Lovász is HasPolynomialRemoval p (C p), with threshold
-    (ε/3)^(C_p) for 0 < ε ≤ 1 in every F_p^m, where C_p = 1 + 1/c_p is the exponent of Fox and
-    Lovász. Proposition 2.2 gives a linear map that is a Freiman isomorphism of order 2 from X
-    onto its image in F_p^m, with p^m ≤ pK⁴|X|. Corollary 2.6 gives the threshold
-    (ε/(6pK³))^(C_p), and (ε/(6pK³))^C for any C with HasPolynomialRemoval p C. Theorem 1.1 in
-    F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)). In
-    Z, the
-    counterexample is built from lattice points rather than from a continuous shell, and gives
-    δ = 2^(-d²/4) and ε = ν/d^(10d) for all d at least an unspecified d₀ and 0 < ν ≤ 1. Theorem 1.4
-    is stated through the predicate IsAlmostAllBSGModulus ℤ K ε δ, which says that the conclusion
-    of Theorem 1.1 holds with the constants K, ε and δ, for D = min(K - 2, 1)/ε at least an
-    unspecified D₀.
+    Theorem 1.1 in an abelian group uses the explicit modulus delta K ε of the Lean code, defined
+    through Mathlib's triangle removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper
+    asserts that some δ > 0 exists for all K ≥ 1 and ε > 0. Theorem 1.1 in F_p^n has
+    δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
+    C_p = 1 + 1/c_p is the exponent of Fox and Lovász. Theorem 1.4 assumes that the conclusion of
+    Theorem 1.1 holds in Z with the constants K, ε and δ, for K > 2, ε > 0 and
+    D = min(K - 2, 1)/ε at least an unspecified D₀, and gives an unspecified absolute c > 0.
 
 review:
   status: "unchecked"
@@ -182,91 +153,21 @@ review:
 alignment:
   namespace: "AlmostAllBSG"
   statements:
-    - source: "Shao, Corollary 2.5, in a set of small doubling"
-      lean: "AlmostAllBSG.ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.ArithmeticRemoval.exists_subset_card_sdiff_le_forall_add_ne in AlmostAllBSG.ArithmeticRemoval."
-    - source: "The positivity of the removal threshold"
-      lean: "AlmostAllBSG.ArithmeticRemoval.removalConst_pos'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.ArithmeticRemoval.removalConst_pos in AlmostAllBSG.ArithmeticRemoval."
-    - source: "The cleanup lemma, a variant of Shao's Theorem 1.1 for pairs of sets with small sumset"
-      lean: "AlmostAllBSG.Cleanup.exists_subset_card_sdiff_le_card_add_le'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.Cleanup.exists_subset_card_sdiff_le_card_add_le in AlmostAllBSG.Cleanup."
-    - source: "The positivity of the modulus delta"
-      lean: "AlmostAllBSG.delta_pos'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.delta_pos in AlmostAllBSG.AbelianGroup."
-    - source: "Shao, Theorem 1.1, for sets of unequal sizes and a set P of sums"
-      lean: "AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le in AlmostAllBSG.AbelianGroup."
     - source: "Shao, Theorem 1.1, with δ = delta K ε"
       lean: "AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.AbelianGroup."
-    - source: "Shao, Theorem 1.1, as stated in the paper"
-      lean: "AlmostAllBSG.exists_forall_exists_subset_card_add_le_card_restrictedSumset_add'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.exists_forall_exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.AbelianGroup."
-    - source: "Shao, Lemma 2.7"
-      lean: "AlmostAllBSG.exists_subset_card_add_le_pow_three_mul_div'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.exists_subset_card_add_le_pow_three_mul_div in AlmostAllBSG.AbelianGroup."
-    - source: "Shao, Proposition 3.1"
-      lean: "AlmostAllBSG.almostAllBSG_iff_removal'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.almostAllBSG_iff_removal in AlmostAllBSG.AbelianGroup."
-    - source: "Shao, Proposition 2.2"
-      lean: "AlmostAllBSG.exists_isAddFreimanIso_card_le'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.exists_isAddFreimanIso_card_le in AlmostAllBSG.FreimanModel."
-    - source: "Shao, Theorem 2.4 (Fox and Lovász), with threshold (ε/3)^(C_p)"
-      lean: "AlmostAllBSG.ArithmeticRemoval.hasPolynomialRemoval_C'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.ArithmeticRemoval.hasPolynomialRemoval_C in AlmostAllBSG.VectorSpace, from ArithmeticTriangleRemovalInVectorSpaces.exists_subset_card_sdiff_add_le_of_card_triangles_lt."
-    - source: "Shao, Corollary 2.6, with threshold (ε/(6pK³))^(C_p)"
-      lean: "AlmostAllBSG.ArithmeticRemoval.isRemovable_rpow_C'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.ArithmeticRemoval.isRemovable_rpow_C in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Corollary 2.6, for any exponent C with HasPolynomialRemoval p C"
-      lean: "AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.ArithmeticRemoval.isRemovable_of_hasPolynomialRemoval in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Theorem 1.1 in F_p^n, with δ = VectorSpace.delta p (C p) K ε"
-      lean: "AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.VectorSpace."
     - source: "Shao, Theorem 1.1 in F_p^n, with δ = (ε/K)^(C_p(66 + log₂ p) + 5)"
       lean: "AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Propositions 5.5 and 5.6, with δ = 2^(-d²/4) and ε = ν/d^(10d)"
-      lean: "AlmostAllBSG.exists_counterexample'"
-      module: "AlmostAllBSGPalomar.Challenge"
-      status: "proved"
-      note: "Proved as AlmostAllBSG.exists_counterexample in AlmostAllBSG.NonPolynomial."
     - source: "Shao, Theorem 1.4"
-      lean: "AlmostAllBSG.exists_forall_le_exp_of_isAlmostAllBSGModulus'"
+      lean: "AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
-      note: "Proved as AlmostAllBSG.exists_forall_le_exp_of_isAlmostAllBSGModulus in AlmostAllBSG.NonPolynomial."
+      note: "Proved as AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.NonPolynomial."
     - source: "The almost-all Balog–Szemerédi–Gowers modulus Δ(L, η)"
       lean: "AlmostAllBSG.delta"
       module: "AlmostAllBSG.AbelianGroup"
@@ -276,17 +177,11 @@ alignment:
     - source: "The restricted sumset A +_Γ B"
       lean: "AlmostAllBSG.restrictedSumset"
       module: "AlmostAllBSG.AbelianGroup"
-    - source: "The arithmetic removal lemma in F_p^m with threshold (ε/3)^C"
-      lean: "AlmostAllBSG.ArithmeticRemoval.HasPolynomialRemoval"
-      module: "AlmostAllBSG.VectorSpace"
+    - source: "The exponent c_p of Kleinberg, Sawin and Speyer"
+      lean: "ArithmeticTriangleRemovalInVectorSpaces.c"
+      module: "ArithmeticTriangleRemovalInVectorSpaces.MulticoloredSumFree.Exponent"
     - source: "The exponent C_p = 1 + 1/c_p of Fox and Lovász"
       lean: "ArithmeticTriangleRemovalInVectorSpaces.C"
       module: "ArithmeticTriangleRemovalInVectorSpaces.MulticoloredSumFree.Exponent"
-    - source: "The polynomial modulus in F_p^n"
-      lean: "AlmostAllBSG.VectorSpace.delta"
-      module: "AlmostAllBSG.VectorSpace"
-    - source: "A modulus δ for which the conclusion of Theorem 1.1 holds"
-      lean: "AlmostAllBSG.IsAlmostAllBSGModulus"
-      module: "AlmostAllBSG.NonPolynomial"
 
 acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."

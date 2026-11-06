@@ -54,9 +54,8 @@ private lemma eventually_gt_of_continuousAt (c : ℝ) {g : ℝ → ℝ} {L : ℝ
 private lemma volume_closedBall_sdiff_ball (hd : d ≠ 0) {r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) :
     volume (closedBall (0 : EuclideanSpace ℝ (Fin d)) R \ ball 0 r) =
       ENNReal.ofReal (R ^ d * unitBallVolume d - r ^ d * unitBallVolume d) := by
-  rw [measure_sdiff (ball_subset_closedBall.trans (closedBall_subset_closedBall hrR))
-    measurableSet_ball.nullMeasurableSet measure_ball_lt_top.ne,
-    volume_closedBall_eq _ (hr.trans hrR),
+  rw [measure_sdiff (by grw [ball_subset_closedBall, hrR]) measurableSet_ball.nullMeasurableSet
+    measure_ball_lt_top.ne, volume_closedBall_eq _ (by linarith),
     ENNReal.ofReal_sub _ (mul_nonneg (by positivity) (unitBallVolume_pos d).le)]
   rcases hr.eq_or_lt with rfl | hr
   · simp [hd]
@@ -133,7 +132,7 @@ private lemma card_le_volume_closedBall_sdiff_ball {M : ℕ} :
 
 /-- For `M` large, the shell of radii `(1 - η) * M` and `M`, where `0 < η ≤ 1`, has at least
 `η / 2 * unitBallVolume d * M ^ d` lattice points. -/
-theorem exists_forall_le_card_latticeShell (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
+lemma exists_forall_le_card_latticeShell (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
     ∃ M₀ : ℕ, ∀ M ≥ M₀, η / 2 * unitBallVolume d * M ^ d ≤ #(latticeShell d M η) := by
   refine eventually_atTop.1 ?_
   filter_upwards [eventually_le_sub_pow hd hη hη₁] with M ⟨hrR, h⟩
@@ -145,7 +144,7 @@ theorem exists_forall_le_card_latticeShell (hd : 1 ≤ d) (hη : 0 < η) (hη₁
 
 /-- For `M` large, the shell of radii `(1 - η) * M` and `M`, where `0 < η ≤ 1`, has at most
 `2 * d * η * unitBallVolume d * M ^ d` lattice points. -/
-theorem exists_forall_card_latticeShell_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
+lemma exists_forall_card_latticeShell_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
     ∃ M₀ : ℕ, ∀ M ≥ M₀, #(latticeShell d M η) ≤ 2 * d * η * unitBallVolume d * M ^ d := by
   refine eventually_atTop.1 ?_
   filter_upwards [eventually_add_pow_sub_le hd hη hη₁] with M h
@@ -162,7 +161,7 @@ under `z ↦ -z`, so they contain at most twice as many lattice points as the fi
 private lemma card_latticeShell_sdiff_trimmedShell_le [NeZero d] {M : ℕ} :
     #(latticeShell d M η \ trimmedShell d M η κ) ≤
       2 * #{z ∈ latticeShell d M η | (1 - κ) * M < z 0} := by
-  set P := {z ∈ latticeShell d M η | (1 - κ) * M < (z 0 : ℝ)}
+  set P := {z ∈ latticeShell d M η | (1 - κ) * M < z 0}
   have h : latticeShell d M η \ trimmedShell d M η κ ⊆ P ∪ P.image Neg.neg := by
     intro z hz
     rw [Finset.mem_sdiff, mem_trimmedShell, not_and, not_le] at hz
@@ -177,7 +176,7 @@ private lemma card_latticeShell_sdiff_trimmedShell_le [NeZero d] {M : ℕ} :
 
 /-- For `M` large, `c ≤ (1 - κ) * M`, `κ * M + 2 * c ≤ 2 * κ * M` and
 `(M + c) ^ 2 - ((1 - κ) * M - c) ^ 2 ≤ 2 * κ * M ^ 2`. -/
-private lemma eventually_cap (c : ℝ) (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) :
+private lemma eventually_add_sq_sub_sq_le (c : ℝ) (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) :
     ∀ᶠ M : ℕ in atTop, c ≤ (1 - κ) * M ∧ κ * M + 2 * c ≤ 2 * κ * M ∧
       (M + c) ^ 2 - ((1 - κ) * M - c) ^ 2 ≤ 2 * κ * M ^ 2 := by
   filter_upwards [eventually_gt_atTop 0, eventually_lt_of_continuousAt (2 * c) continuousAt_id hκ,
@@ -202,14 +201,14 @@ private lemma card_cap_le_volume {n M : ℕ} (hc : √(n + 1 : ℕ) ≤ (1 - κ)
   intro z hz x hx
   rw [mem_filter, mem_latticeShell] at hz
   obtain ⟨⟨-, hzM⟩, hz0⟩ := hz
-  have h₀ := (PiLp.dist_apply_le x (toE z) 0).trans hx
+  have h₀ := PiLp.dist_apply_le x (toE z) 0
+  grw [hx] at h₀
   rw [toE_apply, Real.dist_eq, abs_le] at h₀
-  have hx₀ := PiLp.norm_apply_le x 0
-  rw [Real.norm_eq_abs] at hx₀
-  have hxM : ‖x‖ ≤ M + √(n + 1 : ℕ) := by
-    linarith [norm_sub_norm_le x (toE z), (dist_eq_norm x (toE z)).symm.trans_le hx]
+  rw [dist_eq_norm] at hx
+  have hxM : ‖x‖ ≤ M + √(n + 1 : ℕ) := by linarith [norm_sub_norm_le x (toE z)]
   refine ⟨by linarith, by linarith [le_abs_self (z 0 : ℝ), abs_le_norm_toE z 0], ?_, ?_⟩
-  · nlinarith [sq_abs (x 0), pow_le_pow_left₀ (abs_nonneg _) hx₀ 2]
+  · nlinarith [sq_abs (x 0), pow_le_pow_left₀ (abs_nonneg _)
+      (by simpa using PiLp.norm_apply_le x 0 : |x 0| ≤ ‖x‖) 2]
   · nlinarith [pow_le_pow_left₀ (norm_nonneg x) hxM 2,
       pow_le_pow_left₀ (sub_nonneg.2 hc) (by linarith : (1 - κ) * M - √(n + 1 : ℕ) ≤ x 0) 2]
 
@@ -218,19 +217,18 @@ private lemma card_cap_le_volume {n M : ℕ} (hc : √(n + 1 : ℕ) ≤ (1 - κ)
 private lemma eventually_card_cap_le (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) (n : ℕ) :
     ∀ᶠ M : ℕ in atTop, #{z ∈ latticeShell (n + 1) M η | (1 - κ) * M < z 0} ≤
       2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1) := by
-  filter_upwards [eventually_cap √(n + 1 : ℕ) hκ hκ₁] with M ⟨hc, hh, hb⟩
+  filter_upwards [eventually_add_sq_sub_sq_le √(n + 1 : ℕ) hκ hκ₁] with M ⟨hc, hh, hb⟩
   have hV := unitBallVolume_pos n
-  have hK := (card_cap_le_volume (η := η) hc).trans (volume_slabAnnulus_le n (by positivity)
-    (sub_nonneg.2 (pow_le_pow_left₀ (sub_nonneg.2 hc)
-      (by nlinarith [Real.sqrt_nonneg (n + 1 : ℕ)]) 2)))
-  grw [hh, hb, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq M.cast_nonneg] at hK
+  have hK := card_cap_le_volume (η := η) hc
+  grw [volume_slabAnnulus_le n (by positivity) (by nlinarith [Real.sqrt_nonneg (n + 1 : ℕ)]), hh,
+    hb, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq M.cast_nonneg] at hK
   rw [(by ring : 2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1) =
     2 * κ * M * unitBallVolume n * (√(2 * κ) * M) ^ n)]
   simpa using ENNReal.toReal_le_of_le_ofReal (by positivity) hK
 
 /-- For `M` large, the two caps `|z 0| > (1 - κ) * M` of the shell, where `0 < κ ≤ 1 / 2`, contain
 at most `4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d` lattice points. -/
-theorem exists_forall_card_latticeShell_sdiff_trimmedShell_le [NeZero d] (hκ : 0 < κ)
+lemma exists_forall_card_latticeShell_sdiff_trimmedShell_le [NeZero d] (hκ : 0 < κ)
     (hκ₁ : κ ≤ 1 / 2) :
     ∃ M₀ : ℕ, ∀ M ≥ M₀, #(latticeShell d M η \ trimmedShell d M η κ) ≤
       4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d := by
@@ -244,7 +242,7 @@ theorem exists_forall_card_latticeShell_sdiff_trimmedShell_le [NeZero d] (hκ : 
 /-- For `M` large, `c ≤ (1 - κ) * M`, `θ / 2 * M ≤ θ * M - 2 * c`, `κ * M ^ 2 ≤ b` and
 `η * M ^ 2 ≤ b - a`, where `b = (M - c) ^ 2 - ((1 - κ) * M - c) ^ 2` and
 `a = ((1 - η) * M + c) ^ 2 - ((1 - κ - θ) * M + c) ^ 2`. -/
-private lemma eventually_slab (c : ℝ) (hη : 0 < η) (hη₁ : η ≤ 1 / 4) (hκ : 0 < κ)
+private lemma eventually_le_sq_sub_sq (c : ℝ) (hη : 0 < η) (hη₁ : η ≤ 1 / 4) (hκ : 0 < κ)
     (hκ₁ : κ ≤ 1 / 2) (hθ : 0 < θ) (hθη : θ ≤ η / 4) :
     ∀ᶠ M : ℕ in atTop, c ≤ (1 - κ) * M ∧ θ / 2 * M ≤ θ * M - 2 * c ∧
       κ * M ^ 2 ≤ (M - c) ^ 2 - ((1 - κ) * M - c) ^ 2 ∧
@@ -285,10 +283,11 @@ private lemma volume_slabAnnulus_le_card {n M : ℕ} (hκ : 0 ≤ κ) (hκθ : �
     volume (slabAnnulus n (-(1 - κ) * M + √(n + 1 : ℕ)) (θ * M - 2 * √(n + 1 : ℕ))
       (((1 - η) * M + √(n + 1 : ℕ)) ^ 2 - ((1 - κ - θ) * M + √(n + 1 : ℕ)) ^ 2)
       ((M - √(n + 1 : ℕ)) ^ 2 - ((1 - κ) * M - √(n + 1 : ℕ)) ^ 2)) ≤
-      #{z ∈ trimmedShell (n + 1) M η κ | (z 0 : ℝ) ≤ (θ - (1 - κ)) * M} := by
+      #{z ∈ trimmedShell (n + 1) M η κ | z 0 ≤ (θ - (1 - κ)) * M} := by
   apply volume_le_card
   rintro x ⟨hu, huh, ha, hb⟩ z hz
-  have h₀ := (PiLp.dist_apply_le x (toE z) 0).trans hz
+  have h₀ := PiLp.dist_apply_le x (toE z) 0
+  grw [hz] at h₀
   rw [toE_apply, Real.dist_eq, abs_le] at h₀
   rw [dist_eq_norm] at hz
   obtain ⟨h₁, h₂⟩ := le_and_le_of_sq_sub_sq_le (ρ := (1 - η) * M + √(n + 1 : ℕ))
@@ -311,7 +310,9 @@ private lemma le_mul_sqrt_pow_mul_min {n : ℕ} (hn : 2 ≤ n) {M h a b : ℝ} (
       h * unitBallVolume n * √b ^ (n - 2) * min b (b - a) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have hV := unitBallVolume_pos (m + 2)
-  have hh₀ := (by positivity : 0 ≤ θ / 2 * M).trans hh
+  have hh₀ : 0 ≤ h := by
+    grw [← hh]
+    positivity
   rw [Nat.add_sub_cancel, (by ring : θ / 2 * unitBallVolume (m + 2) * √κ ^ m * min κ η *
     M ^ (m + 2 + 1) = θ / 2 * M * unitBallVolume (m + 2) * (√κ * M) ^ m * (min κ η * M ^ 2)),
     min_mul_of_nonneg _ _ (sq_nonneg M)]
@@ -322,19 +323,21 @@ private lemma le_mul_sqrt_pow_mul_min {n : ℕ} (hn : 2 ≤ n) {M h a b : ℝ} (
 /-- For `M` large, at least `θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d`
 lattice points `z` of the trimmed shell have `z 0 ≤ (θ - (1 - κ)) * M`. Here `d ≥ 3`,
 `0 < η ≤ 1 / 4`, `0 < κ ≤ 1 / 2` and `0 < θ ≤ η / 4`. -/
-theorem exists_forall_le_card_filter_trimmedShell [NeZero d] (hd : 3 ≤ d) (hη : 0 < η)
+lemma exists_forall_le_card_filter_trimmedShell [NeZero d] (hd : 3 ≤ d) (hη : 0 < η)
     (hη₁ : η ≤ 1 / 4) (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) (hθ : 0 < θ) (hθη : θ ≤ η / 4) :
     ∃ M₀ : ℕ, ∀ M ≥ M₀, θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d ≤
-      #{z ∈ trimmedShell d M η κ | (z 0 : ℝ) ≤ (θ - (1 - κ)) * M} := by
+      #{z ∈ trimmedShell d M η κ | z 0 ≤ (θ - (1 - κ)) * M} := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne d)
   refine eventually_atTop.1 ?_
-  filter_upwards [eventually_slab √(n + 1 : ℕ) hη hη₁ hκ hκ₁ hθ hθη] with M ⟨hc, hh, hb, hab⟩
-  have hK := (le_volume_slabAnnulus (u := -(1 - κ) * M + √(n + 1 : ℕ)) (by grind)
-    (by nlinarith [M.cast_nonneg (α := ℝ)]) (by nlinarith [M.cast_nonneg (α := ℝ)])).trans
-    (volume_slabAnnulus_le_card (η := η) (θ := θ) hκ.le (by linarith) hc)
+  filter_upwards [eventually_le_sq_sub_sq √(n + 1 : ℕ) hη hη₁ hκ hκ₁ hθ hθη]
+    with M ⟨hc, hh, hb, hab⟩
+  have hK := volume_slabAnnulus_le_card (η := η) (θ := θ) hκ.le (by linarith) hc
+  grw [← le_volume_slabAnnulus (by grind) (by nlinarith [M.cast_nonneg (α := ℝ)])
+    (by nlinarith [M.cast_nonneg (α := ℝ)])] at hK
   rw [← ENNReal.ofReal_natCast, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hK
   rw [Nat.add_sub_cancel, (by grind : n + 1 - 3 = n - 2)]
-  exact (le_mul_sqrt_pow_mul_min (by grind) M.cast_nonneg hη hκ hθ hh hb hab).trans hK
+  grw [← hK]
+  exact le_mul_sqrt_pow_mul_min (by grind) M.cast_nonneg hη hκ hθ hh hb hab
 
 /-- For `M` large, `0 ≤ (2 - ε) * M - √d ≤ 2 * M + √d`, and the difference of the `d`-th powers of
 these two radii is at most `L * M ^ d`, provided `2 ^ d * d * ε ≤ 1` and
@@ -384,7 +387,7 @@ private lemma card_filter_add_le_volume {M : ℕ} {ε : ℝ} :
 
 /-- For `M` large, few sums of two points of the shell lie within `(400 * d * 2 ^ d)⁻¹ * η * M` of
 the outer sphere of radius `2 * M`: at most `#(latticeShell d M η) / 180` of them. -/
-theorem exists_forall_card_filter_add_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
+lemma exists_forall_card_filter_add_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1) :
     ∃ M₀ : ℕ, ∀ M ≥ M₀, 180 * #{y ∈ latticeShell d M η + latticeShell d M η |
       2 * M - (400 * d * 2 ^ d : ℝ)⁻¹ * η * M < ‖toE y‖} ≤ #(latticeShell d M η) := by
   have hε : 2 ^ d * d * ((400 * d * 2 ^ d : ℝ)⁻¹ * η) = η / 400 := by field_simp
@@ -397,9 +400,8 @@ theorem exists_forall_card_filter_add_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ :
     (ε := (400 * d * 2 ^ d : ℝ)⁻¹ * η)
   have hV := unitBallVolume_pos d
   rw [volume_closedBall_sdiff_ball (by grind) hr hrR, ← sub_mul _ _ (unitBallVolume d)] at hK
-  grw [mul_le_mul_of_nonneg_right h₂ hV.le] at hK
-  have h₃ := ENNReal.toReal_le_of_le_ofReal (by positivity) hK
-  rw [ENNReal.toReal_natCast] at h₃
+  grw [mul_le_mul_of_nonneg_right h₂ hV.le, ← ENNReal.ofReal_natCast,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hK
   rify
   linarith
 

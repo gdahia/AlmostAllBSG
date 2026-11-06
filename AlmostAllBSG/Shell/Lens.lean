@@ -52,7 +52,7 @@ lemma norm_two_mul_sub_sq_le {x y : Fin d → ℤ} (hx : x ∈ latticeShell d M 
 /-- Let `f` be a linear isometry equivalence with `f v = EuclideanSpace.single 0 ‖v‖`, and let
 `w = f x` satisfy `‖v‖ / 2 ≤ w 0 ≤ ‖v‖ / 2 + h` and `a ≤ ‖w‖ ^ 2 - w 0 ^ 2 ≤ b`. If
 `A ^ 2 + 2 * h * ‖v‖ - ‖v‖ ^ 2 / 4 ≤ a` and `b ≤ B ^ 2 - (‖v‖ / 2 + h) ^ 2`, then `‖x‖` and
-`‖v - x‖` lie in `[A, B]`. -/
+`‖v - x‖` lie in `Set.Icc A B`. -/
 private lemma norm_mem_Icc_of_mem_slabAnnulus {n : ℕ}
     {f : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))}
     {v x : EuclideanSpace ℝ (Fin (n + 1))} (hv : f v = EuclideanSpace.single 0 ‖v‖)
@@ -78,14 +78,14 @@ private lemma norm_mem_Icc_of_dist_le {E : Type*} [NormedAddCommGroup E] {x p : 
     (1 - η) * M ≤ ‖p‖ ∧ ‖p‖ ≤ M := by
   grind [abs_le, abs_norm_sub_norm_le x p, dist_eq_norm]
 
-/-- **The lens is large.** Let `d ≥ 3`, `η ≤ 1` and `√d ≤ M`, let `y` be a lattice point with
-`Y = ‖toE y‖`, and let `0 ≤ h` and `0 ≤ b`. If
-`((1 - η) * M + √d) ^ 2 + 2 * h * Y - Y ^ 2 / 4 ≤ a` and `b ≤ (M - √d) ^ 2 - (Y / 2 + h) ^ 2`, then
-at least `h * unitBallVolume (d - 1) * √b ^ (d - 3) * min b (b - a)` lattice points `x` have both
-`x` and `y - x` in the shell. The lens contains the `√d`-neighborhood of the rotated slab of points
-`w` with `Y / 2 ≤ w 0 ≤ Y / 2 + h` and `a ≤ ‖w‖ ^ 2 - w 0 ^ 2 ≤ b`. -/
+/-- Let `d ≥ 3`, `η ≤ 1` and `√d ≤ M`, let `y` be a lattice point with `Y = ‖toE y‖`, and let
+`0 ≤ h` and `0 ≤ b`. If `((1 - η) * M + √d) ^ 2 + 2 * h * Y - Y ^ 2 / 4 ≤ a` and
+`b ≤ (M - √d) ^ 2 - (Y / 2 + h) ^ 2`, then at least
+`h * unitBallVolume (d - 1) * √b ^ (d - 3) * min b (b - a)` lattice points `x` have both `x` and
+`y - x` in the shell. The lens contains the `√d`-neighborhood of the rotated slab of points `w`
+with `Y / 2 ≤ w 0 ≤ Y / 2 + h` and `a ≤ ‖w‖ ^ 2 - w 0 ^ 2 ≤ b`. -/
 lemma le_card_filter_sub_mem_latticeShell (hd : 3 ≤ d) (hη₁ : η ≤ 1) (hM : √d ≤ M)
-    (y : Fin d → ℤ) {h a b : ℝ} (hh : 0 ≤ h) (hb : 0 ≤ b)
+    {y : Fin d → ℤ} {h a b : ℝ} (hh : 0 ≤ h) (hb : 0 ≤ b)
     (ha : ((1 - η) * M + √d) ^ 2 + 2 * h * ‖toE y‖ - ‖toE y‖ ^ 2 / 4 ≤ a)
     (hb' : b ≤ (M - √d) ^ 2 - (‖toE y‖ / 2 + h) ^ 2) :
     h * unitBallVolume (d - 1) * √b ^ (d - 3) * min b (b - a) ≤

@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Counting lattice points by volume
@@ -86,8 +85,7 @@ lemma toE_injective : Function.Injective (toE (d := d)) := by
 
 /-- The squared norm of `toE z` is the sum of the squares of the coordinates of `z`. -/
 lemma norm_toE_sq (z : Fin d → ℤ) : ‖toE z‖ ^ 2 = ∑ i, (z i : ℝ) ^ 2 := by
-  rw [EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity)]
-  simp
+  simp [EuclideanSpace.real_norm_sq_eq]
 
 /-- The half-open unit cube `z + [0, 1) ^ d` with lower corner at the lattice point `z`. -/
 def cube (z : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
@@ -124,7 +122,8 @@ lemma pairwiseDisjoint_cube (s : Set (Fin d → ℤ)) : s.PairwiseDisjoint cube 
   intro z _ w _ hzw
   rw [Function.onFun_apply, Set.disjoint_left]
   intro x hz hw
-  exact hzw ((eq_floor_of_mem_cube hz).trans (eq_floor_of_mem_cube hw).symm)
+  rw [eq_floor_of_mem_cube hz, eq_floor_of_mem_cube hw] at hzw
+  exact hzw rfl
 
 /-- Every point of `cube z` lies within `√d` of `toE z`. -/
 lemma dist_toE_le_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ cube z) :
@@ -133,9 +132,9 @@ lemma dist_toE_le_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d
   gcongr
   grw [sum_le_card_nsmul _ _ 1]
   · simp
-  intro i _
-  rw [toE_apply, Real.dist_eq, sq_le_one_iff_abs_le_one, abs_le]
-  grind [mem_cube]
+  · intro i _
+    rw [toE_apply, Real.dist_eq, sq_le_one_iff_abs_le_one, abs_le]
+    grind [mem_cube]
 
 /-- **Counting by volume, upper bound for the volume.** If every point of `K` lies within `√d` of
 the lattice points of `S` only, in the sense that every lattice point within `√d` of a point of `K`
@@ -150,11 +149,11 @@ lemma volume_le_card {S : Finset (Fin d → ℤ)} {K : Set (EuclideanSpace ℝ (
   grw [hK, measure_biUnion_finset_le]
   simp [volume_cube]
 
-/-- **Counting by volume, lower bound for the volume.** If `K` contains the closed
-`√d`-neighborhood of every lattice point of `S`, then `K` has volume at least `#S`. -/
+/-- **Counting by volume, lower bound for the volume.** If `K` contains the closed `√d`-neighborhood
+of every lattice point of `S`, then `K` has volume at least `#S`. -/
 lemma card_le_volume {S : Finset (Fin d → ℤ)} {K : Set (EuclideanSpace ℝ (Fin d))}
     (h : ∀ z ∈ S, ∀ x, dist x (toE z) ≤ √d → x ∈ K) :
-    (#S : ENNReal) ≤ volume K := by
+    #S ≤ volume K := by
   have hS : ⋃ z ∈ S, cube z ⊆ K := by
     simp only [Set.iUnion_subset_iff]
     intro z hz x hx
@@ -164,17 +163,17 @@ lemma card_le_volume {S : Finset (Fin d → ℤ)} {K : Set (EuclideanSpace ℝ (
 
 /-- At most `(2 * r + 1) ^ d` lattice points lie within distance `r ≥ 0` of a lattice point `y`. -/
 lemma card_filter_dist_le_le (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) {r : ℝ} (hr : 0 ≤ r) :
-    (#{z ∈ S | dist (toE z) (toE y) ≤ r} : ℝ) ≤ (2 * r + 1) ^ d := by
+    #{z ∈ S | dist (toE z) (toE y) ≤ r} ≤ (2 * r + 1) ^ d := by
   have hsub : {z ∈ S | dist (toE z) (toE y) ≤ r} ⊆
       Fintype.piFinset fun i ↦ Icc (y i - ⌊r⌋₊) (y i + ⌊r⌋₊) := by
     intro z hz
     obtain ⟨-, hz⟩ := mem_filter.1 hz
-    simp only [Fintype.mem_piFinset, mem_Icc]
+    simp only [Fintype.mem_piFinset, mem_Icc, Int.natCast_floor_eq_floor hr]
     intro i
-    have h := (PiLp.dist_apply_le (toE z) (toE y) i).trans hz
-    rw [toE_apply, toE_apply, Real.dist_eq, ← Int.cast_sub, ← Int.cast_abs] at h
-    have : |z i - y i| < ⌊r⌋₊ + 1 := by exact_mod_cast h.trans_lt (Nat.lt_floor_add_one r)
-    grind
+    have h := PiLp.dist_apply_le (toE z) (toE y) i
+    grw [hz, toE_apply, toE_apply, Real.dist_eq, ← Int.cast_sub, ← Int.cast_abs, ← Int.le_floor]
+      at h
+    grind [abs_le]
   have hcard (i : Fin d) : #(Icc (y i - ⌊r⌋₊) (y i + ⌊r⌋₊)) = 2 * ⌊r⌋₊ + 1 := by
     rw [Int.card_Icc]
     grind

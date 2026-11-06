@@ -10,10 +10,11 @@ public import AlmostAllBSG.EuclideanSpace.LatticePoint
 /-!
 # Lattice points in a thin spherical shell
 
-Shao's proof of Theorem 1.4 discretizes the shell `{x ∈ ℝ ^ d | 1 - η ≤ ‖x‖ ≤ 1}`, with its two caps
-in the direction of the first coordinate cut off. We work directly with the lattice points of the
-dilated shell: `latticeShell d M η` is the set of `z : Fin d → ℤ` with
-`(1 - η) * M ≤ ‖toE z‖ ≤ M`, and `trimmedShell d M η κ` keeps those with `|z 0| ≤ (1 - κ) * M`.
+Shao's proof of Theorem 1.4 discretizes the shell `{x | 1 - η ≤ ‖x‖ ∧ ‖x‖ ≤ 1}` of
+`EuclideanSpace ℝ (Fin d)`, with its two caps in the direction of the first coordinate cut off. We
+work directly with the lattice points of the dilated shell: `latticeShell d M η` is the set of
+`z : Fin d → ℤ` with `(1 - η) * M ≤ ‖toE z‖ ≤ M`, and `trimmedShell d M η κ` keeps those with
+`|z 0| ≤ (1 - κ) * M`.
 
 ## Main definitions
 
@@ -21,6 +22,13 @@ dilated shell: `latticeShell d M η` is the set of `z : Fin d → ℤ` with
   and `M`.
 * `AlmostAllBSG.Shell.trimmedShell d M η κ`: the lattice points of the shell with
   `|z 0| ≤ (1 - κ) * M`.
+
+## Main statements
+
+* `AlmostAllBSG.Shell.mem_latticeShell`: a lattice point lies in the shell when its norm lies
+  between `(1 - η) * M` and `M`.
+* `AlmostAllBSG.Shell.neg_mem_latticeShell`, `AlmostAllBSG.Shell.neg_mem_trimmedShell`: both shells
+  are symmetric.
 -/
 
 @[expose] public section
@@ -41,12 +49,11 @@ noncomputable def latticeShell (d M : ℕ) (η : ℝ) : Finset (Fin d → ℤ) :
 
 /-- A lattice point lies in the shell when its norm lies between `(1 - η) * M` and `M`. -/
 lemma mem_latticeShell : z ∈ latticeShell d M η ↔ (1 - η) * M ≤ ‖toE z‖ ∧ ‖toE z‖ ≤ M := by
-  refine ⟨fun h ↦ (mem_filter.1 h).2, fun ⟨h₁, h₂⟩ ↦ mem_filter.2 ⟨?_, h₁, h₂⟩⟩
-  rw [Fintype.mem_piFinset]
-  intro i
+  rw [latticeShell, mem_filter, and_iff_right_iff_imp, Fintype.mem_piFinset]
+  rintro ⟨-, h⟩ i
   rw [mem_Icc, ← abs_le, ← Int.cast_le (R := ℝ)]
   push_cast
-  exact (abs_le_norm_toE z i).trans h₂
+  grw [abs_le_norm_toE z i, h]
 
 /-- The shell is symmetric. -/
 lemma neg_mem_latticeShell (hz : z ∈ latticeShell d M η) : -z ∈ latticeShell d M η := by
