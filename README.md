@@ -7,8 +7,8 @@ Corollary 1.2, on sets with $|A + A| \le 3|A| - 4$, belongs to a separate projec
 
 The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}_p^n$ comes from the formalization of
 Fox and Lovász, [*A tight bound for Green's arithmetic triangle removal lemma in vector
-spaces*](https://arxiv.org/abs/1606.01230), in the sibling repository
-`ArithmeticTriangleRemovalInVectorSpaces`.
+spaces*](https://arxiv.org/abs/1606.01230), in
+[ArithmeticTriangleRemovalInVectorSpaces](https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces).
 
 ## Results
 
@@ -109,8 +109,8 @@ submissions.
 ## Build
 
 The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`. The project depends on `ArithmeticTriangleRemovalInVectorSpaces` through a
-path dependency, so that repository must be checked out next to this one.
+`lake-manifest.json`. `lake-manifest.json` also pins the commit of the
+`ArithmeticTriangleRemovalInVectorSpaces` dependency, which Lake fetches from GitHub.
 
 ```sh
 lake exe cache get

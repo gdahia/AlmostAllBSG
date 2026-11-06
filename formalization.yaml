@@ -68,7 +68,7 @@ sources:
       Published in Advances in Mathematics 321 (2017), 287-297. Its arithmetic removal lemma in
       F_p^n with the threshold (ε/3)^(C_p) is Theorem 2.4 of Shao, which the proof of Theorem 1.1
       in F_p^n uses. The project imports it from the maintainer's formalization
-      ArithmeticTriangleRemovalInVectorSpaces.
+      https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces.
     license: "unknown"
     author_endorsement: "not-contacted"
 
@@ -81,13 +81,14 @@ related_formalizations:
       lemma, from Mathlib. The proofs use its triangle removal lemma, tripartite graphs, the
       Plünnecke–Ruzsa inequality, Freiman isomorphisms, the volume of Euclidean balls and the
       Lebesgue measure on Euclidean space. Mathlib has none of the theorems of the paper.
-  - id: "ArithmeticTriangleRemovalInVectorSpaces"
+  - id: "https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces"
     relationship: "builds-on"
     note: >-
       The maintainer's formalization of Fox and Lovász, A tight bound for Green's arithmetic
-      triangle removal lemma in vector spaces, a path dependency of this project. Its Theorem 1,
-      exists_subset_card_sdiff_add_le_of_card_triangles_lt, gives the arithmetic removal lemma in
-      F_p^n used for Theorem 1.1 in F_p^n, and its exponents c and C appear in that statement.
+      triangle removal lemma in vector spaces, a Lake dependency of this project pinned in
+      lake-manifest.json. Its Theorem 1, exists_subset_card_sdiff_add_le_of_card_triangles_lt,
+      gives the arithmetic removal lemma in F_p^n used for Theorem 1.1 in F_p^n, and its exponents
+      c and C appear in that statement.
 
 status:
   scope: >-
@@ -118,22 +119,27 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction to copy the relevant results from the LargeSumsetsFromSmallSubsets
-        repository, to complete them into a full formalization of Shao's paper, to leave the
-        arithmetic removal lemma in vector spaces to a separate project that will be imported
-        later, and to follow the Palomar submission standards. Later, one instruction to leave
-        Corollary 1.2 to another project, one to commit the work when finished, and one to import
-        the removal lemma once that project was committed. Later, one instruction to review the
-        project against the Palomar submission and Lean standards and to fix what was found; the
-        maintainer chose to state in Challenge.lean only Theorem 1.1 with the modulus delta,
-        Theorem 1.1 in F_p^n and Theorem 1.4, with the hypothesis of Theorem 1.4 written out.
+        Six instructions in turn. The first asked the agent to copy the relevant results from the
+        LargeSumsetsFromSmallSubsets repository, to complete them into a full formalization of
+        Shao's paper, to leave the arithmetic removal lemma in vector spaces to a separate project
+        that would be imported later, and to follow the Palomar submission standards. The second
+        left Corollary 1.2 to another project, the third asked the agent to commit the work when
+        finished, and the fourth to import the removal lemma once that project was committed. The
+        fifth asked for a review of the project against the Palomar submission and Lean standards
+        and for fixes of what was found; the maintainer chose to state in Challenge.lean only
+        Theorem 1.1 with the modulus delta, Theorem 1.1 in F_p^n and Theorem 1.4, with the
+        hypothesis of Theorem 1.4 written out. The sixth asked the agent to take the removal lemma
+        from its public GitHub repository instead of a local checkout, under the same standards.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
     code copied from LargeSumsetsFromSmallSubsets is described in that repository's
-    formalization.yaml. Later, the agent reduced Challenge.lean to the main results of the paper,
-    stated Theorem 1.4 without the predicate IsAlmostAllBSGModulus, and ran subagents in parallel
-    on separate files to restyle the library proofs and docstrings. Every proof is checked by Lean.
+    formalization.yaml. In the review, the agent reduced Challenge.lean to the main results of the
+    paper, stated Theorem 1.4 without the predicate IsAlmostAllBSGModulus, and ran subagents in
+    parallel on separate files to restyle the library proofs and docstrings. It then replaced the
+    path dependency on ArithmeticTriangleRemovalInVectorSpaces by a git dependency on its public
+    GitHub repository, with the commit pinned in lake-manifest.json, and updated the README and
+    this file. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

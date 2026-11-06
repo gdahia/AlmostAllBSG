@@ -19,7 +19,8 @@ rev = "v4.35.0"
 # The arithmetic triangle removal lemma of Fox and Lovász in `Fin n → ZMod p`.
 [[require]]
 name = "ArithmeticTriangleRemovalInVectorSpaces"
-path = "../ArithmeticTriangleRemovalInVectorSpaces"
+git = "https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces"
+rev = "main"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
