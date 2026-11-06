@@ -2,11 +2,11 @@
 
 Lean 4 formalization of the main results of Xuancheng Shao,
 [*On an almost all version of the Balog–Szemerédi–Gowers theorem*](https://arxiv.org/abs/1811.10707),
-Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}_p^n$, and Theorem 1.4.
+Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}\_p^n$, and Theorem 1.4.
 Corollary 1.2, on sets with $\left\lvert A + A\right\rvert \le 3\left\lvert A\right\rvert - 4$,
 belongs to a separate project.
 
-The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}_p^n$ comes from the formalization of
+The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ comes from the formalization of
 Fox and Lovász, [*A tight bound for Green's arithmetic triangle removal lemma in vector
 spaces*](https://arxiv.org/abs/1606.01230), in
 [ArithmeticTriangleRemovalInVectorSpaces](https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces).
@@ -34,10 +34,11 @@ and $\tau$ is the bound `SimpleGraph.triangleRemovalBound` of the triangle remov
 Mathlib. In Lean, $\Delta$ and $R$ are `AlmostAllBSG.delta` and
 `AlmostAllBSG.ArithmeticRemoval.removalConst`.
 
-**Theorem 2** (`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`,
-Theorem 1.1 of the paper in $\mathbb{F}_p^n$). Let $p$ be a prime, let $A$ and $B$ be subsets of
-$\mathbb{F}_p^n$ with $\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$ and
-$0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
+**Theorem 2**
+(`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`, Theorem 1.1
+of the paper in $\mathbb{F}\_p^n$). Let $p$ be a prime, let $A$ and $B$ be subsets of
+$\mathbb{F}\_p^n$ with $\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$
+and $0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
 
 $$\left\lvert \Gamma\right\rvert \ge
 \left(1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}\right) N^2$$
@@ -50,7 +51,7 @@ $C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lov
 
 $$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right).$$
 
-In Lean, $\mathbb{F}_p^n$ is `Fin n → ZMod p`, and $c_p$ and $C_p$ are
+In Lean, $\mathbb{F}\_p^n$ is `Fin n → ZMod p`, and $c_p$ and $C_p$ are
 `ArithmeticTriangleRemovalInVectorSpaces.c p` and `ArithmeticTriangleRemovalInVectorSpaces.C p`.
 
 **Theorem 3**
@@ -81,8 +82,8 @@ by the library theorems.
 | `ArithmeticRemoval.lean` | $R(K, \varepsilon)$, removable sets and the arithmetic removal lemma in a set of small doubling |
 | `Cleanup.lean` | The cleanup lemma and an elementary covering bound |
 | `AbelianGroup.lean` | $\Delta(L, \eta)$, the restricted sumset and Theorem 1 |
-| `FreimanModel.lean` | Linear Freiman models of sets of small doubling in $\mathbb{F}_p^n$ |
-| `VectorSpace.lean` | The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}_p^n$ and Theorem 2 |
+| `FreimanModel.lean` | Linear Freiman models of sets of small doubling in $\mathbb{F}\_p^n$ |
+| `VectorSpace.lean` | The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ and Theorem 2 |
 | `EuclideanSpace/Volume.lean` | Volumes of balls and of slabs of annuli in Euclidean space |
 | `EuclideanSpace/LatticePoint.lean` | Counting lattice points by volume |
 | `Shell/Basic.lean` | The lattice points of a thin shell, and its trimmed version |
