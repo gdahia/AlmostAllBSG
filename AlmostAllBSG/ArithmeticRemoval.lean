@@ -140,15 +140,9 @@ end RemovedEdges
 
 /-- The threshold below which the number of solutions of `a + b = c` must lie in the arithmetic
 removal lemma, `exists_subset_card_sdiff_le_forall_add_ne`. It is a fixed multiple of the triangle
-removal bound, so in practice it is minuscule. The numerals are natural numbers, so that the
-definition contains no proofs. -/
+removal bound, so in practice it is minuscule. -/
 noncomputable def removalConst (K ε : ℝ) : ℝ :=
-  triangleRemovalBound (ε / ((36 : ℕ) * (1 + K) ^ 2)) / (2 : ℕ)
-
-/-- The removal threshold with real numerals. -/
-lemma removalConst_eq (K ε : ℝ) :
-    removalConst K ε = triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2 :=
-  rfl
+  triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2
 
 /-- The removal threshold is positive. -/
 lemma removalConst_pos {K ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε) : 0 < removalConst K ε :=
@@ -169,7 +163,7 @@ private lemma card_cliqueFinset_lt {X A B C : Finset G} {K ε δ : ℝ} (hXW : X
     #((tripartiteGraph W A B C).cliqueFinset 3)
       < triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) * Fintype.card (↥W ⊕ ↥W ⊕ ↥W) ^ 3 := by
   have hW : (0 : ℝ) < #W := by exact_mod_cast (hX.mono hXW).card_pos
-  rw [removalConst_eq] at hδ'
+  rw [removalConst] at hδ'
   rw [card_sum_sum_eq_three_mul]
   grw [card_cliqueFinset_le, card_triangleIndices_le]
   push_cast

@@ -55,11 +55,9 @@ namespace AlmostAllBSG
 
 /-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)`: the proportion of pairs whose sum may
 lie outside `P` in `exists_subset_card_sdiff_le_card_add_le_of_card_le`. It is small enough for the
-covering bound and for the sharp cleanup at the doubling `4 * L ^ 3`. The numerals are natural
-numbers, so that the definition contains no proofs. -/
+covering bound and for the sharp cleanup at the doubling `4 * L ^ 3`. -/
 noncomputable def delta (L η : ℝ) : ℝ :=
-  min (η / (16 : ℕ)) (ArithmeticRemoval.removalConst ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7)
-    (η / ((8 : ℕ) * L ^ 3)) / (4 : ℕ))
+  min (η / 16) (ArithmeticRemoval.removalConst (16 * (4 * L ^ 3) ^ 7) (η / (8 * L ^ 3)) / 4)
 
 variable {L η : ℝ}
 

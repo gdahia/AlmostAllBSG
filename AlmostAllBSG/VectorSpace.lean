@@ -55,11 +55,10 @@ namespace ArithmeticRemoval
 
 /-- The arithmetic removal lemma in the spaces `Fin m → ZMod p` with the polynomial threshold
 `(ε / 3) ^ C`: for all `m` and `0 < ε ≤ 1`, the whole space `Fin m → ZMod p` is
-`(ε, (ε / 3) ^ C)`-removable. Fox and Lovász proved it for `C = C_p` (Theorem 2.4 of Shao). The
-numeral is a natural number, so that the definition contains no proofs. -/
+`(ε, (ε / 3) ^ C)`-removable. Fox and Lovász proved it for `C = C_p` (Theorem 2.4 of Shao). -/
 def HasPolynomialRemoval (p : ℕ) [NeZero p] (C : ℝ) : Prop :=
   ∀ (m : ℕ) (ε : ℝ), 0 < ε → ε ≤ 1 →
-    IsRemovable (univ : Finset (Fin m → ZMod p)) ε ((ε / (3 : ℕ)) ^ C)
+    IsRemovable (univ : Finset (Fin m → ZMod p)) ε ((ε / 3) ^ C)
 
 section Comap
 
@@ -180,7 +179,7 @@ lemma isRemovable_of_hasPolynomialRemoval (hrem : HasPolynomialRemoval p C) {n :
   have hpK : 1 ≤ 2 * p * K ^ 3 := by nlinarith [one_le_pow₀ (n := 3) hK]
   refine (hrem m (ε / (2 * p * K ^ 3)) (by positivity)
     (div_le_one_of_le₀ (by linarith) (by positivity))).comap f (by simp) hinj hsol ?_ ?_
-  · rw [hcard, Nat.cast_ofNat, (by ring : ε / (2 * p * K ^ 3) / 3 = ε / (6 * p * K ^ 3))]
+  · rw [hcard, (by ring : ε / (2 * p * K ^ 3) / 3 = ε / (6 * p * K ^ 3))]
     gcongr
   · grw [hcard, hm]
     field_simp
@@ -236,7 +235,6 @@ lemma hasPolynomialRemoval_C :
     grw [hsol]
     gcongr
     case hz => exact C_pos
-    case hdb => norm_num
     rw [lt_div_iff₀ hN]
     linarith [Nat.lt_floor_add_one (ε * N)]
   obtain ⟨A', hA', B', hB', Z', hZ', hcard, hno⟩ :=
@@ -267,11 +265,9 @@ namespace VectorSpace
 
 /-- The polynomial almost-all Balog–Szemerédi–Gowers modulus in `Fin n → ZMod p`, given the
 arithmetic removal lemma with exponent `C`. It plays the role of `delta L η` in
-`AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le`. The numerals are natural
-numbers, so that the definition contains no proofs. -/
+`AlmostAllBSG.exists_subset_card_sdiff_le_card_add_le_of_card_le`. -/
 noncomputable def delta (p : ℕ) (C L η : ℝ) : ℝ :=
-  min (η / (16 : ℕ)) ((η / ((48 : ℕ) * p * L ^ 3 * ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7) ^ 3)) ^ C /
-    (4 : ℕ))
+  min (η / 16) ((η / (48 * p * L ^ 3 * (16 * (4 * L ^ 3) ^ 7) ^ 3)) ^ C / 4)
 
 variable {p : ℕ} [Fact p.Prime] {C : ℝ} {n : ℕ}
 

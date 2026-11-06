@@ -30,11 +30,11 @@ open scoped Pointwise
 namespace ArithmeticTriangleRemovalInVectorSpaces
 
 /-- The exponent `c_p` of Kleinberg, Sawin and Speyer, defined by
-`p ^ (1 - c_p) = ⨅ x ∈ (0, 1), x ^ (-(p - 1) / 3) * (1 + x + ⋯ + x ^ (p - 1))`. The numeral is a
-natural number, so that the definition contains no proofs. -/
+`p ^ (1 - c_p) = ⨅ x ∈ (0, 1), x ^ (-(p - 1) / 3) * (1 + x + ⋯ + x ^ (p - 1))`. It is copied
+verbatim from `ArithmeticTriangleRemovalInVectorSpaces`, which Comparator checks it against. -/
 noncomputable def c (p : ℕ) : ℝ :=
   1 - Real.logb p
-    (⨅ x : Set.Ioo (0 : ℝ) 1, (x : ℝ) ^ (-((p : ℝ) - 1) / (3 : ℕ)) * ∑ j ∈ range p, (x : ℝ) ^ j)
+    (⨅ x : Set.Ioo (0 : ℝ) 1, (x : ℝ) ^ (-((p : ℝ) - 1) / 3) * ∑ j ∈ range p, (x : ℝ) ^ j)
 
 /-- The exponent `C_p = 1 + 1 / c_p` of the arithmetic triangle removal lemma of Fox and Lovász
 in `Fin n → ZMod p`. -/
@@ -46,16 +46,13 @@ end ArithmeticTriangleRemovalInVectorSpaces
 namespace AlmostAllBSG
 
 /-- The threshold of the arithmetic removal lemma in a set of small doubling. It is a fixed
-multiple of the triangle removal bound. The numerals are natural numbers, so that the definition
-contains no proofs. -/
+multiple of the triangle removal bound. -/
 noncomputable def ArithmeticRemoval.removalConst (K ε : ℝ) : ℝ :=
-  SimpleGraph.triangleRemovalBound (ε / ((36 : ℕ) * (1 + K) ^ 2)) / (2 : ℕ)
+  SimpleGraph.triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2
 
-/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)`. The numerals are natural numbers, so
-that the definition contains no proofs. -/
+/-- The almost-all Balog–Szemerédi–Gowers modulus `Δ(L, η)`. -/
 noncomputable def delta (L η : ℝ) : ℝ :=
-  min (η / (16 : ℕ)) (ArithmeticRemoval.removalConst ((16 : ℕ) * ((4 : ℕ) * L ^ 3) ^ 7)
-    (η / ((8 : ℕ) * L ^ 3)) / (4 : ℕ))
+  min (η / 16) (ArithmeticRemoval.removalConst (16 * (4 * L ^ 3) ^ 7) (η / (8 * L ^ 3)) / 4)
 
 /-- The restricted sumset `A +_Γ B` of a set `Γ` of pairs: the sums `a + b` with `(a, b) ∈ Γ`. -/
 def restrictedSumset {G : Type*} [AddCommGroup G] [DecidableEq G] (Γ : Finset (G × G)) :
