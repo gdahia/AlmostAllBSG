@@ -3,7 +3,8 @@
 Lean 4 formalization of the main results of Xuancheng Shao,
 [*On an almost all version of the Balog–Szemerédi–Gowers theorem*](https://arxiv.org/abs/1811.10707),
 Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}_p^n$, and Theorem 1.4.
-Corollary 1.2, on sets with $|A + A| \le 3|A| - 4$, belongs to a separate project.
+Corollary 1.2, on sets with $\lvert A + A\rvert \le 3\lvert A\rvert - 4$, belongs to a separate
+project.
 
 The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}_p^n$ comes from the formalization of
 Fox and Lovász, [*A tight bound for Green's arithmetic triangle removal lemma in vector
@@ -13,19 +14,20 @@ spaces*](https://arxiv.org/abs/1606.01230), in
 ## Results
 
 **Theorem 1** (`AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add`, Theorem 1.1 of
-the paper). Let $A$ and $B$ be finite subsets of an abelian group with $|A| = |B| = N$, let
-$K \ge 1$ and $0 < \varepsilon \le 1$, and let $\Gamma \subseteq A \times B$. If
-$|\Gamma| \ge (1 - \Delta(K, \varepsilon)) N^2$ and $|A +_\Gamma B| \le KN$, then there are
-$A' \subseteq A$ and $B' \subseteq B$ with $|A'|, |B'| \ge (1 - \varepsilon) N$ and
+the paper). Let $A$ and $B$ be finite subsets of an abelian group with
+$\lvert A\rvert = \lvert B\rvert = N$, let $K \ge 1$ and $0 < \varepsilon \le 1$, and let
+$\Gamma \subseteq A \times B$. If $\lvert \Gamma\rvert \ge (1 - \Delta(K, \varepsilon)) N^2$ and
+$\lvert A +_\Gamma B\rvert \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$ with
+$\lvert A'\rvert, \lvert B'\rvert \ge (1 - \varepsilon) N$ and
 
-$$|A' + B'| \le |A +_\Gamma B| + \varepsilon N,$$
+$$\lvert A' + B'\rvert \le \lvert A +_\Gamma B\rvert + \varepsilon N,$$
 
-where $A +_\Gamma B = \{a + b : (a, b) \in \Gamma\}$ is the restricted sumset
+where $A +_\Gamma B = \lbrace a + b : (a, b) \in \Gamma\rbrace$ is the restricted sumset
 (`AlmostAllBSG.restrictedSumset`),
 
-$$\Delta(L, \eta) = \min\left\{\frac{\eta}{16},\ \frac{1}{4}\,
-R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\}, \qquad
-R(K, \varepsilon) = \frac{1}{2}\, \tau\left(\frac{\varepsilon}{36 (1 + K)^2}\right),$$
+$$\Delta(L, \eta) = \min\left\lbrace \frac{\eta}{16},\ \frac{1}{4}\thinspace
+R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace, \qquad
+R(K, \varepsilon) = \frac{1}{2}\thinspace \tau\left(\frac{\varepsilon}{36 (1 + K)^2}\right),$$
 
 and $\tau$ is the bound `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in
 Mathlib. In Lean, $\Delta$ and $R$ are `AlmostAllBSG.delta` and
@@ -33,14 +35,15 @@ Mathlib. In Lean, $\Delta$ and $R$ are `AlmostAllBSG.delta` and
 
 **Theorem 2** (`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`,
 Theorem 1.1 of the paper in $\mathbb{F}_p^n$). Let $p$ be a prime, let $A$ and $B$ be subsets of
-$\mathbb{F}_p^n$ with $|A| = |B| = N$, let $K \ge 1$ and $0 < \varepsilon \le 1/2$, and let
-$\Gamma \subseteq A \times B$. If
+$\mathbb{F}_p^n$ with $\lvert A\rvert = \lvert B\rvert = N$, let $K \ge 1$ and
+$0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
 
-$$|\Gamma| \ge \left(1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}\right) N^2$$
+$$\lvert \Gamma\rvert \ge \left(1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}\right) N^2$$
 
-and $|A +_\Gamma B| \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$ with
-$|A'|, |B'| \ge (1 - \varepsilon) N$ and $|A' + B'| \le |A +_\Gamma B| + \varepsilon N$, where
-$C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lovász and
+and $\lvert A +_\Gamma B\rvert \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$ with
+$\lvert A'\rvert, \lvert B'\rvert \ge (1 - \varepsilon) N$ and
+$\lvert A' + B'\rvert \le \lvert A +_\Gamma B\rvert + \varepsilon N$, where $C_p = 1 + 1/c_p$ is
+the exponent of the arithmetic removal lemma of Fox and Lovász and
 
 $$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right).$$
 
@@ -52,11 +55,12 @@ In Lean, $\mathbb{F}_p^n$ is `Fin n → ZMod p`, and $c_p$ and $C_p$ are
 Theorem 1.4 of the paper). There are $c > 0$ and $D_0$ such that the following holds. Let
 $K > 2$, $\varepsilon > 0$ and $\delta$ be real numbers with
 $D = \min(K - 2, 1)/\varepsilon \ge D_0$. If for all finite $A, B \subseteq \mathbb{Z}$ with
-$|A| = |B| = N$ and every $\Gamma \subseteq A \times B$ with $|\Gamma| \ge (1 - \delta) N^2$ and
-$|A +_\Gamma B| \le KN$ there are $A' \subseteq A$ and $B' \subseteq B$ with
-$|A'|, |B'| \ge (1 - \varepsilon) N$ and $|A' + B'| \le |A +_\Gamma B| + \varepsilon N$, then
+$\lvert A\rvert = \lvert B\rvert = N$ and every $\Gamma \subseteq A \times B$ with
+$\lvert \Gamma\rvert \ge (1 - \delta) N^2$ and $\lvert A +_\Gamma B\rvert \le KN$ there are
+$A' \subseteq A$ and $B' \subseteq B$ with $\lvert A'\rvert, \lvert B'\rvert \ge (1 - \varepsilon) N$
+and $\lvert A' + B'\rvert \le \lvert A +_\Gamma B\rvert + \varepsilon N$, then
 
-$$\delta \le \exp\left(-c\, \frac{\log^2 D}{(\log \log D)^2}\right).$$
+$$\delta \le \exp\left(-c\thinspace \frac{\log^2 D}{(\log \log D)^2}\right).$$
 
 So in $\mathbb{Z}$ the modulus $\delta$ of Theorem 1.1 cannot be polynomial in $\varepsilon$ and
 $K - 2$.
