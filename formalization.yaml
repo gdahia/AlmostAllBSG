@@ -33,8 +33,8 @@ sources:
     location: "Theorems 1.1 and 1.4"
     relationship: "formalizes"
     note: >-
-      Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, on sets with
-      |A + A| ≤ 3|A| - 4, is out of scope; it belongs to a separate project. Theorem 1.1 in an
+      Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, on restricted sumsets
+      with |A +_Γ B| ≤ (3 - ε)N - 4, is out of scope. Theorem 1.1 in an
       abelian group is proved from the triangle removal lemma and a cleanup lemma, rather than
       through Freiman models. The counterexample behind Theorem 1.4 uses the lattice points of a
       thin spherical shell in Z^d, with its caps in the direction of the first coordinate cut off,
@@ -123,7 +123,7 @@ automation:
         LargeSumsetsFromSmallSubsets repository, to complete them into a full formalization of
         Shao's paper, to leave the arithmetic removal lemma in vector spaces to a separate project
         that would be imported later, and to follow the Palomar submission standards. The second
-        left Corollary 1.2 to another project, the third asked the agent to commit the work when
+        left Corollary 1.2 out of scope, the third asked the agent to commit the work when
         finished, and the fourth to import the removal lemma once that project was committed. The
         fifth asked for a review of the project against the Palomar submission and Lean standards
         and for fixes of what was found; the maintainer chose to state in Challenge.lean only
@@ -193,6 +193,11 @@ alignment:
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add in AlmostAllBSG.NonPolynomial."
+    - source: "Shao, Corollary 1.2"
+      status: "not-formalized"
+      note: >-
+        The consequence of Theorem 1.1 in Z, through Freiman's 3k - 4 theorem, that A and B are
+        almost contained in short arithmetic progressions when |A +_Γ B| ≤ (3 - ε)N - 4.
     - source: "The almost-all Balog–Szemerédi–Gowers modulus Δ(L, η)"
       lean: "AlmostAllBSG.delta"
       module: "AlmostAllBSG.AbelianGroup"
