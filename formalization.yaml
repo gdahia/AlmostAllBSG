@@ -143,10 +143,29 @@ automation:
 
 fidelity:
   divergences: >-
-    Theorem 1.1 in an abelian group uses the explicit modulus delta K ε of the Lean code, defined
-    through Mathlib's triangle removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper
-    asserts that some δ > 0 exists for all K ≥ 1 and ε > 0. Theorem 1.1 in F_p^n has
-    δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
+    Corollary 1.2, the consequence of Theorem 1.1 in Z that deduces from Freiman's 3k - 4 theorem
+    that A and B are almost contained in short arithmetic progressions when
+    |A +_Γ B| ≤ (3 - ε)N - 4, is not formalized. The proof of Theorem 1.1 in an abelian group does
+    not follow the one given in the paper but the self-contained route that the paper only outlines
+    in the remark that follows Corollary 2.6. The paper deduces the arithmetic removal lemma in a
+    set X of small doubling (Corollary 2.5) from the arithmetic removal lemma in a finite abelian
+    group (Theorem 2.3), through a dense Freiman model of X (Proposition 2.1). The formalization
+    proves it instead by the combinatorial argument of Král, Serra and Vena, applied with Mathlib's
+    triangle removal lemma to a tripartite graph whose vertex classes are copies of X ∪ (X + X)
+    rather than of the group; the remark takes X + X. The removal lemma is applied with X a
+    translate of the sumset X₁ + Y₁ of the large subsets of A and B given by the covering bound,
+    whose doubling is bounded by the Plünnecke–Ruzsa inequality, where the paper takes
+    X = A₀ ∪ B₀ ∪ C₀ and bounds |X + X| by the Ruzsa triangle inequality. Theorem 1.1 in F_p^n
+    follows the paper, through a linear Freiman model in some F_p^m (Proposition 2.2) and the
+    removal lemma of Fox and Lovász (Theorem 2.4). The counterexample behind Theorem 1.4 uses the
+    lattice points of a thin spherical shell in Z^d, with its caps in the direction of the first
+    coordinate cut off, where the paper takes the points a of Z^d whose cube a/M + [0, 1/M]^d lies
+    in the continuous shell with the corners max |x_i| > 1 - d^(-10) cut off; as in the paper, it
+    maps them to Z by reading their coordinates as digits in base 10M. Theorem 1.1 in an abelian
+    group uses the explicit modulus delta K ε of the Lean code, defined through Mathlib's triangle
+    removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper asserts that some δ > 0 exists
+    for all K ≥ 1 and 0 < ε < 1/2. Theorem 1.1 in F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for
+    0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
     C_p = 1 + 1/c_p is the exponent of Fox and Lovász. Theorem 1.4 assumes that the conclusion of
     Theorem 1.1 holds in Z with the constants K, ε and δ, for K > 2, ε > 0 and
     D = min(K - 2, 1)/ε at least an unspecified D₀, and gives an unspecified absolute c > 0.
