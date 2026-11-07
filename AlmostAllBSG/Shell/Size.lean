@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import AlmostAllBSG.EuclideanSpace.Volume
 public import AlmostAllBSG.Shell.Basic
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # The number of lattice points in a thin shell
@@ -25,7 +25,11 @@ parameters.
   by `trimmedShell` contain at most `4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d`
   lattice points.
 * `AlmostAllBSG.Shell.exists_forall_le_card_filter_trimmedShell`: many lattice points of the
-  trimmed shell have a first coordinate close to the least possible value `-(1 - κ) * M`.
+  trimmed shell have a component along `u` close to the least possible value `-(1 - κ) * M`.
+
+The cap and face estimates hold for all unit vectors `u` at once, for `M` large in terms of `d` and
+the other parameters only. We rotate `u` to the first basis vector and count in the slabs of
+`AlmostAllBSG.slabAnnulus`.
 * `AlmostAllBSG.Shell.exists_forall_card_filter_add_le`: few sums of two points of the shell lie
   close to the sphere of radius `2 * M`.
 -/
@@ -33,7 +37,7 @@ parameters.
 @[expose] public section
 
 open Finset Filter MeasureTheory Metric
-open scoped Pointwise
+open scoped Pointwise RealInnerProductSpace
 
 namespace AlmostAllBSG.Shell
 
@@ -156,18 +160,37 @@ lemma exists_forall_card_latticeShell_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ :
   grw [mul_le_mul_of_nonneg_right h hV.le] at hK
   simpa [mul_right_comm] using ENNReal.toReal_le_of_le_ofReal (by positivity) hK
 
-/-- The two caps `|z 0| > (1 - κ) * M` of the shell are the cap `z 0 > (1 - κ) * M` and its image
-under `z ↦ -z`, so they contain at most twice as many lattice points as the first one. -/
-private lemma card_latticeShell_sdiff_trimmedShell_le [NeZero d] {M : ℕ} :
-    #(latticeShell d M η \ trimmedShell d M η κ) ≤
-      2 * #{z ∈ latticeShell d M η | (1 - κ) * M < z 0} := by
-  set P := {z ∈ latticeShell d M η | (1 - κ) * M < z 0}
-  have h : latticeShell d M η \ trimmedShell d M η κ ⊆ P ∪ P.image Neg.neg := by
+/-- For a unit vector `u`, some linear isometry equivalence `f` turns the component along `u` into
+the first coordinate: `f x 0 = ⟪u, x⟫` for all `x`. -/
+private lemma exists_linearIsometryEquiv_apply_zero_eq_inner {n : ℕ}
+    {u : EuclideanSpace ℝ (Fin (n + 1))} (hu : ‖u‖ = 1) :
+    ∃ f : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)),
+      ∀ x, f x 0 = ⟪u, x⟫ := by
+  obtain ⟨f, hf⟩ := exists_linearIsometryEquiv_apply_eq_single u
+  refine ⟨f, fun x ↦ ?_⟩
+  rw [← f.inner_map_map, hf, hu, EuclideanSpace.inner_single_left]
+  simp
+
+/-- A linear isometry equivalence preserves the volume of preimages. -/
+private lemma volume_preimage_linearIsometryEquiv {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
+    (s : Set (EuclideanSpace ℝ (Fin n))) : volume (f ⁻¹' s) = volume s := by
+  rw [← f.coe_toMeasurableEquiv]
+  exact f.measurePreserving.measure_preimage_equiv s
+
+/-- The two caps `|⟪u, toE z⟫| > (1 - κ) * M` of the shell are the cap
+`⟪u, toE z⟫ > (1 - κ) * M` and its image under `z ↦ -z`, so they contain at most twice as many
+lattice points as the first one. -/
+private lemma card_latticeShell_sdiff_trimmedShell_le {M : ℕ} {u : EuclideanSpace ℝ (Fin d)} :
+    #(latticeShell d M η \ trimmedShell d M η κ u) ≤
+      2 * #{z ∈ latticeShell d M η | (1 - κ) * M < ⟪u, toE z⟫} := by
+  set P := {z ∈ latticeShell d M η | (1 - κ) * M < ⟪u, toE z⟫}
+  have h : latticeShell d M η \ trimmedShell d M η κ u ⊆ P ∪ P.image Neg.neg := by
     intro z hz
     rw [Finset.mem_sdiff, mem_trimmedShell, not_and, not_le] at hz
     obtain ⟨hS, h0⟩ := hz
     rw [mem_union, mem_image, mem_filter]
-    rcases le_or_gt 0 (z 0 : ℝ) with hz | hz
+    rcases le_or_gt 0 ⟪u, toE z⟫ with hz | hz
     · exact Or.inl ⟨hS, by simpa [abs_of_nonneg hz] using h0 hS⟩
     · refine Or.inr ⟨-z, mem_filter.2 ⟨neg_mem_latticeShell hS, ?_⟩, neg_neg z⟩
       simpa [abs_of_neg hz] using h0 hS
@@ -191,53 +214,72 @@ private lemma eventually_add_sq_sub_sq_le (c : ℝ) (hκ : 0 < κ) (hκ₁ : κ 
         rw [mul_comm]
         gcongr
 
-/-- The closed `√(n + 1)`-neighborhood of every lattice point `z` of the shell with
-`z 0 > (1 - κ) * M ≥ √(n + 1)` lies in a slab of an annulus. -/
-private lemma card_cap_le_volume {n M : ℕ} (hc : √(n + 1 : ℕ) ≤ (1 - κ) * M) :
-    #{z ∈ latticeShell (n + 1) M η | (1 - κ) * M < z 0} ≤
-      volume (slabAnnulus n ((1 - κ) * M - √(n + 1 : ℕ)) (κ * M + 2 * √(n + 1 : ℕ)) 0
-        ((M + √(n + 1 : ℕ)) ^ 2 - ((1 - κ) * M - √(n + 1 : ℕ)) ^ 2)) := by
-  apply card_le_volume
-  intro z hz x hx
-  rw [mem_filter, mem_latticeShell] at hz
-  obtain ⟨⟨-, hzM⟩, hz0⟩ := hz
-  have h₀ := PiLp.dist_apply_le x (toE z) 0
+/-- If `‖p‖ ≤ M`, `(1 - κ) * M < p 0` and `dist x p ≤ r ≤ (1 - κ) * M`, then `x` lies in the slab
+of an annulus of points `w` with `(1 - κ) * M - r ≤ w 0 ≤ M + r` and
+`‖w‖ ^ 2 - w 0 ^ 2 ≤ (M + r) ^ 2 - ((1 - κ) * M - r) ^ 2`. -/
+private lemma mem_slabAnnulus_of_dist_le {n M : ℕ} {r : ℝ} {x p : EuclideanSpace ℝ (Fin (n + 1))}
+    (hc : r ≤ (1 - κ) * M) (hpM : ‖p‖ ≤ M) (hp0 : (1 - κ) * M < p 0) (hx : dist x p ≤ r) :
+    x ∈ slabAnnulus n ((1 - κ) * M - r) (κ * M + 2 * r) 0
+      ((M + r) ^ 2 - ((1 - κ) * M - r) ^ 2) := by
+  have h₀ := PiLp.dist_apply_le x p 0
   grw [hx] at h₀
-  rw [toE_apply, Real.dist_eq, abs_le] at h₀
+  rw [Real.dist_eq, abs_le] at h₀
   rw [dist_eq_norm] at hx
-  have hxM : ‖x‖ ≤ M + √(n + 1 : ℕ) := by linarith [norm_sub_norm_le x (toE z)]
-  refine ⟨by linarith, by linarith [le_abs_self (z 0 : ℝ), abs_le_norm_toE z 0], ?_, ?_⟩
+  have hxM : ‖x‖ ≤ M + r := by linarith [norm_sub_norm_le x p]
+  refine ⟨by linarith, by linarith [le_abs_self (p 0),
+    (by simpa using PiLp.norm_apply_le p 0 : |p 0| ≤ ‖p‖)], ?_, ?_⟩
   · nlinarith [sq_abs (x 0), pow_le_pow_left₀ (abs_nonneg _)
       (by simpa using PiLp.norm_apply_le x 0 : |x 0| ≤ ‖x‖) 2]
   · nlinarith [pow_le_pow_left₀ (norm_nonneg x) hxM 2,
-      pow_le_pow_left₀ (sub_nonneg.2 hc) (by linarith : (1 - κ) * M - √(n + 1 : ℕ) ≤ x 0) 2]
+      pow_le_pow_left₀ (sub_nonneg.2 hc) (by linarith : (1 - κ) * M - r ≤ x 0) 2]
 
-/-- For `M` large, the cap `z 0 > (1 - κ) * M` of the shell in dimension `n + 1` contains at most
-`2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1)` lattice points. -/
+/-- Let `f` be a linear isometry equivalence with `f x 0 = ⟪u, x⟫`. The closed
+`√(n + 1)`-neighborhood of every lattice point `z` of the shell with
+`⟪u, toE z⟫ > (1 - κ) * M ≥ √(n + 1)` lies in the preimage under `f` of a slab of an annulus. -/
+private lemma card_cap_le_volume {n M : ℕ} {u : EuclideanSpace ℝ (Fin (n + 1))}
+    {f : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))}
+    (hf : ∀ x, f x 0 = ⟪u, x⟫) (hc : √(n + 1 : ℕ) ≤ (1 - κ) * M) :
+    #{z ∈ latticeShell (n + 1) M η | (1 - κ) * M < ⟪u, toE z⟫} ≤
+      volume (f ⁻¹' slabAnnulus n ((1 - κ) * M - √(n + 1 : ℕ)) (κ * M + 2 * √(n + 1 : ℕ)) 0
+        ((M + √(n + 1 : ℕ)) ^ 2 - ((1 - κ) * M - √(n + 1 : ℕ)) ^ 2)) := by
+  apply card_le_volume
+  intro z hz x hx
+  rw [mem_filter, mem_latticeShell, ← hf] at hz
+  obtain ⟨⟨-, hzM⟩, hz0⟩ := hz
+  exact mem_slabAnnulus_of_dist_le hc (by rwa [f.norm_map]) hz0 (by rwa [f.dist_map])
+
+/-- For `M` large and every unit vector `u`, the cap `⟪u, toE z⟫ > (1 - κ) * M` of the shell in
+dimension `n + 1` contains at most `2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1)` lattice
+points. -/
 private lemma eventually_card_cap_le (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) (n : ℕ) :
-    ∀ᶠ M : ℕ in atTop, #{z ∈ latticeShell (n + 1) M η | (1 - κ) * M < z 0} ≤
-      2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1) := by
-  filter_upwards [eventually_add_sq_sub_sq_le √(n + 1 : ℕ) hκ hκ₁] with M ⟨hc, hh, hb⟩
+    ∀ᶠ M : ℕ in atTop, ∀ u : EuclideanSpace ℝ (Fin (n + 1)), ‖u‖ = 1 →
+      #{z ∈ latticeShell (n + 1) M η | (1 - κ) * M < ⟪u, toE z⟫} ≤
+        2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1) := by
+  filter_upwards [eventually_add_sq_sub_sq_le √(n + 1 : ℕ) hκ hκ₁] with M ⟨hc, hh, hb⟩ u hu
+  obtain ⟨f, hf⟩ := exists_linearIsometryEquiv_apply_zero_eq_inner hu
   have hV := unitBallVolume_pos n
-  have hK := card_cap_le_volume (η := η) hc
+  have hK := card_cap_le_volume (η := η) hf hc
+  rw [volume_preimage_linearIsometryEquiv] at hK
   grw [volume_slabAnnulus_le n (by positivity) (by nlinarith [Real.sqrt_nonneg (n + 1 : ℕ)]), hh,
     hb, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq M.cast_nonneg] at hK
   rw [(by ring : 2 * κ * unitBallVolume n * √(2 * κ) ^ n * M ^ (n + 1) =
     2 * κ * M * unitBallVolume n * (√(2 * κ) * M) ^ n)]
   simpa using ENNReal.toReal_le_of_le_ofReal (by positivity) hK
 
-/-- For `M` large, the two caps `|z 0| > (1 - κ) * M` of the shell, where `0 < κ ≤ 1 / 2`, contain
-at most `4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d` lattice points. -/
+/-- For `M` large and every unit vector `u`, the two caps `|⟪u, toE z⟫| > (1 - κ) * M` of the
+shell, where `0 < κ ≤ 1 / 2`, contain at most
+`4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d` lattice points. -/
 lemma exists_forall_card_latticeShell_sdiff_trimmedShell_le [NeZero d] (hκ : 0 < κ)
     (hκ₁ : κ ≤ 1 / 2) :
-    ∃ M₀ : ℕ, ∀ M ≥ M₀, #(latticeShell d M η \ trimmedShell d M η κ) ≤
-      4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d := by
+    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ u : EuclideanSpace ℝ (Fin d), ‖u‖ = 1 →
+      #(latticeShell d M η \ trimmedShell d M η κ u) ≤
+        4 * κ * unitBallVolume (d - 1) * √(2 * κ) ^ (d - 1) * M ^ d := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne d)
   refine eventually_atTop.1 ?_
-  filter_upwards [eventually_card_cap_le (η := η) hκ hκ₁ n] with M h
+  filter_upwards [eventually_card_cap_le (η := η) hκ hκ₁ n] with M h u hu
   grw [Nat.add_sub_cancel, card_latticeShell_sdiff_trimmedShell_le]
   push_cast
-  linarith
+  linarith [h u hu]
 
 /-- For `M` large, `c ≤ (1 - κ) * M`, `θ / 2 * M ≤ θ * M - 2 * c`, `κ * M ^ 2 ≤ b` and
 `η * M ^ 2 ≤ b - a`, where `b = (M - c) ^ 2 - ((1 - κ) * M - c) ^ 2` and
@@ -276,29 +318,46 @@ private lemma le_and_le_of_sq_sub_sq_le {u v y r ρ R : ℝ} (huy : u ≤ y) (hy
     (hR' : r ^ 2 - y ^ 2 ≤ R ^ 2 - u ^ 2) : ρ ≤ r ∧ r ≤ R := by
   constructor <;> nlinarith
 
-/-- Every lattice point within `√(n + 1)` of a point of a suitable slab of an annulus lies in the
-trimmed shell and has first coordinate at most `(θ - (1 - κ)) * M`. -/
-private lemma volume_slabAnnulus_le_card {n M : ℕ} (hκ : 0 ≤ κ) (hκθ : θ ≤ 1 - κ)
-    (hc : √(n + 1 : ℕ) ≤ (1 - κ) * M) :
-    volume (slabAnnulus n (-(1 - κ) * M + √(n + 1 : ℕ)) (θ * M - 2 * √(n + 1 : ℕ))
+/-- If `x` lies in a suitable slab of an annulus and `dist x p ≤ r`, where
+`0 ≤ r ≤ (1 - κ) * M`, then `(1 - η) * M ≤ ‖p‖ ≤ M`, `|p 0| ≤ (1 - κ) * M` and
+`p 0 ≤ (θ - (1 - κ)) * M`. -/
+private lemma norm_mem_Icc_of_mem_slabAnnulus {n M : ℕ} {r : ℝ} (hκ : 0 ≤ κ) (hκθ : θ ≤ 1 - κ)
+    (hr : 0 ≤ r) (hc : r ≤ (1 - κ) * M) {x p : EuclideanSpace ℝ (Fin (n + 1))}
+    (hx : x ∈ slabAnnulus n (-(1 - κ) * M + r) (θ * M - 2 * r)
+      (((1 - η) * M + r) ^ 2 - ((1 - κ - θ) * M + r) ^ 2) ((M - r) ^ 2 - ((1 - κ) * M - r) ^ 2))
+    (hp : dist x p ≤ r) :
+    ((1 - η) * M ≤ ‖p‖ ∧ ‖p‖ ≤ M) ∧ |p 0| ≤ (1 - κ) * M ∧ p 0 ≤ (θ - (1 - κ)) * M := by
+  obtain ⟨hu, huh, ha, hb⟩ := hx
+  have h₀ := PiLp.dist_apply_le x p 0
+  grw [hp] at h₀
+  rw [Real.dist_eq, abs_le] at h₀
+  rw [dist_eq_norm] at hp
+  obtain ⟨h₁, h₂⟩ := le_and_le_of_sq_sub_sq_le (ρ := (1 - η) * M + r) (R := M - r) hu huh
+    (by linarith [mul_nonneg (sub_nonneg.2 hκθ) M.cast_nonneg]) (norm_nonneg x)
+    (by linarith [mul_nonneg hκ M.cast_nonneg]) (by linear_combination ha)
+    (by linear_combination hb)
+  rw [abs_le]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;>
+    linarith [norm_sub_norm_le x p, norm_sub_norm_le p x, norm_sub_rev x p,
+      mul_nonneg (sub_nonneg.2 hκθ) M.cast_nonneg]
+
+/-- Let `f` be a linear isometry equivalence with `f x 0 = ⟪u, x⟫`. Every lattice point within
+`√(n + 1)` of a point of the preimage under `f` of a suitable slab of an annulus lies in the
+trimmed shell and has `⟪u, toE z⟫ ≤ (θ - (1 - κ)) * M`. -/
+private lemma volume_slabAnnulus_le_card {n M : ℕ} {u : EuclideanSpace ℝ (Fin (n + 1))}
+    {f : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1))}
+    (hf : ∀ x, f x 0 = ⟪u, x⟫) (hκ : 0 ≤ κ) (hκθ : θ ≤ 1 - κ) (hc : √(n + 1 : ℕ) ≤ (1 - κ) * M) :
+    volume (f ⁻¹' slabAnnulus n (-(1 - κ) * M + √(n + 1 : ℕ)) (θ * M - 2 * √(n + 1 : ℕ))
       (((1 - η) * M + √(n + 1 : ℕ)) ^ 2 - ((1 - κ - θ) * M + √(n + 1 : ℕ)) ^ 2)
       ((M - √(n + 1 : ℕ)) ^ 2 - ((1 - κ) * M - √(n + 1 : ℕ)) ^ 2)) ≤
-      #{z ∈ trimmedShell (n + 1) M η κ | z 0 ≤ (θ - (1 - κ)) * M} := by
+      #{z ∈ trimmedShell (n + 1) M η κ u | ⟪u, toE z⟫ ≤ (θ - (1 - κ)) * M} := by
   apply volume_le_card
-  rintro x ⟨hu, huh, ha, hb⟩ z hz
-  have h₀ := PiLp.dist_apply_le x (toE z) 0
-  grw [hz] at h₀
-  rw [toE_apply, Real.dist_eq, abs_le] at h₀
-  rw [dist_eq_norm] at hz
-  obtain ⟨h₁, h₂⟩ := le_and_le_of_sq_sub_sq_le (ρ := (1 - η) * M + √(n + 1 : ℕ))
-    (R := M - √(n + 1 : ℕ)) hu huh
-    (by linarith [Real.sqrt_nonneg (n + 1 : ℕ), mul_nonneg (sub_nonneg.2 hκθ) M.cast_nonneg])
-    (norm_nonneg x) (by linarith [mul_nonneg hκ M.cast_nonneg]) (by linear_combination ha)
-    (by linear_combination hb)
-  rw [mem_filter, mem_trimmedShell, mem_latticeShell, abs_le]
-  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ?_⟩ <;>
-    linarith [norm_sub_norm_le x (toE z), norm_sub_norm_le (toE z) x, norm_sub_rev x (toE z),
-      mul_nonneg (sub_nonneg.2 hκθ) M.cast_nonneg]
+  intro x hx z hz
+  rw [← f.dist_map] at hz
+  obtain ⟨h₁, h₂, h₃⟩ := norm_mem_Icc_of_mem_slabAnnulus hκ hκθ (Real.sqrt_nonneg _) hc hx hz
+  rw [f.norm_map] at h₁
+  rw [hf] at h₂ h₃
+  exact mem_filter.2 ⟨mem_trimmedShell.2 ⟨mem_latticeShell.2 h₁, h₂⟩, h₃⟩
 
 /-- The lower bound of `le_volume_slabAnnulus`, for an interval of length `h ≥ θ / 2 * M` and an
 annulus with `κ * M ^ 2 ≤ b` and `η * M ^ 2 ≤ b - a`, is at least
@@ -320,18 +379,22 @@ private lemma le_mul_sqrt_pow_mul_min {n : ℕ} (hn : 2 ≤ n) {M h a b : ℝ} (
   rw [← Real.sqrt_sq hM, ← Real.sqrt_mul hκ.le]
   gcongr
 
-/-- For `M` large, at least `θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d`
-lattice points `z` of the trimmed shell have `z 0 ≤ (θ - (1 - κ)) * M`. Here `d ≥ 3`,
-`0 < η ≤ 1 / 4`, `0 < κ ≤ 1 / 2` and `0 < θ ≤ η / 4`. -/
-lemma exists_forall_le_card_filter_trimmedShell [NeZero d] (hd : 3 ≤ d) (hη : 0 < η)
-    (hη₁ : η ≤ 1 / 4) (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) (hθ : 0 < θ) (hθη : θ ≤ η / 4) :
-    ∃ M₀ : ℕ, ∀ M ≥ M₀, θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d ≤
-      #{z ∈ trimmedShell d M η κ | z 0 ≤ (θ - (1 - κ)) * M} := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne d)
+/-- For `M` large and every unit vector `u`, at least
+`θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d` lattice points `z` of the
+trimmed shell have `⟪u, toE z⟫ ≤ (θ - (1 - κ)) * M`. Here `d ≥ 3`, `0 < η ≤ 1 / 4`,
+`0 < κ ≤ 1 / 2` and `0 < θ ≤ η / 4`. -/
+lemma exists_forall_le_card_filter_trimmedShell (hd : 3 ≤ d) (hη : 0 < η) (hη₁ : η ≤ 1 / 4)
+    (hκ : 0 < κ) (hκ₁ : κ ≤ 1 / 2) (hθ : 0 < θ) (hθη : θ ≤ η / 4) :
+    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ u : EuclideanSpace ℝ (Fin d), ‖u‖ = 1 →
+      θ / 2 * unitBallVolume (d - 1) * √κ ^ (d - 3) * min κ η * M ^ d ≤
+        #{z ∈ trimmedShell d M η κ u | ⟪u, toE z⟫ ≤ (θ - (1 - κ)) * M} := by
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by grind⟩
   refine eventually_atTop.1 ?_
   filter_upwards [eventually_le_sq_sub_sq √(n + 1 : ℕ) hη hη₁ hκ hκ₁ hθ hθη]
-    with M ⟨hc, hh, hb, hab⟩
-  have hK := volume_slabAnnulus_le_card (η := η) (θ := θ) hκ.le (by linarith) hc
+    with M ⟨hc, hh, hb, hab⟩ u hu
+  obtain ⟨f, hf⟩ := exists_linearIsometryEquiv_apply_zero_eq_inner hu
+  have hK := volume_slabAnnulus_le_card (η := η) (θ := θ) hf hκ.le (by linarith) hc
+  rw [volume_preimage_linearIsometryEquiv] at hK
   grw [← le_volume_slabAnnulus (by grind) (by nlinarith [M.cast_nonneg (α := ℝ)])
     (by nlinarith [M.cast_nonneg (α := ℝ)])] at hK
   rw [← ENNReal.ofReal_natCast, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hK

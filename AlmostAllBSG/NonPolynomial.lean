@@ -13,16 +13,17 @@ import AlmostAllBSG.Counterexample
 
 Theorem 1.4 of Shao: in `ℤ`, the modulus `δ` of Theorem 1.1 cannot depend polynomially on `ε` and
 `K - 2`. More precisely, there is an absolute `c > 0` such that if `δ` works in Theorem 1.1 for
-`K > 2` and `ε > 0`, and `D = min (K - 2) 1 / ε` is large, then
-`δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`.
+`K > 2` and `ε > 0`, and `D = min (K - 2) 1 / ε` is large, then `δ ≤ exp (-c * log D ^ 2)`.
 
 We choose the parameters of `AlmostAllBSG.exists_counterexample_of_le` as functions of the dimension
-`d`: the shell has relative thickness `η = 1 / (2 * 4 ^ d)`, its caps have height `κ = 2 / d ^ 8`,
-and `K = d * d` dyadic scales suffice. The other parameters are simple powers of `d ^ d`. We bound
-the volumes of the unit balls by `1 / d ^ d ≤ unitBallVolume n ≤ 2 ^ n` for `1 ≤ n ≤ d`, and every
-factor `c * r ^ d * d ^ i` by `d ^ d` for large `d`. The resulting counterexample has
-`δ = 2 ^ (-d ^ 2 / 4)` and `ε = ν / d ^ (10 * d)`. Taking `d` of order `log D / log (log D)` gives
-Theorem 1.4 with `c = log 2 / 6400`.
+`d`: the shell has relative thickness `η = 1 / 2 ^ (4 * d)`, its caps have constant height
+`κ = 1 / 2 ^ 50`, and `K = 6 * d` dyadic scales suffice. The other parameters are
+`ε₀ = 1 / 2 ^ (15 * d)`, `θ = 1 / 2 ^ (9 * d)`, `μ = 1 / 2 ^ (35 * d)` and `Λ = 2 ^ (9 * d)`. We
+bound the volumes of the unit balls by `(2 / d) ^ d ≤ unitBallVolume d ≤ 2 * unitBallVolume (d - 1)`
+and `unitBallVolume (d - 1) ≤ 2 ^ (d - 1) * unitBallVolume d`, and every polynomial factor in `d`
+by `2 ^ d` for large `d`. The resulting counterexample has `δ = 1 / 2 ^ (d ^ 2)` and
+`ε = ν / 2 ^ (45 * d)`. Since `45 * log 2 < 32`, taking `d = ⌊log D / 32⌋₊` gives Theorem 1.4 with
+`c = log 2 / 4096`.
 
 ## Main definitions
 
@@ -32,9 +33,12 @@ Theorem 1.4 with `c = log 2 / 6400`.
 ## Main statements
 
 * `AlmostAllBSG.exists_counterexample`: for every large `d` and `0 < ν ≤ 1`, a counterexample in `ℤ`
-  to Theorem 1.1 with `K = 2 + ν`, `δ = 2 ^ (-d ^ 2 / 4)` and `ε = ν / d ^ (10 * d)`.
-* `exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`: Theorem 1.4
-  of Shao.
+  to Theorem 1.1 with `K = 2 + ν`, `δ = 1 / 2 ^ (d ^ 2)` and `ε = ν / 2 ^ (45 * d)`.
+* `AlmostAllBSG.lt_of_isAlmostAllBSGModulus`: a counterexample to Theorem 1.1 bounds every modulus.
+* `AlmostAllBSG.exists_forall_le_exp_of_isAlmostAllBSGModulus`: Theorem 1.4 of Shao, stated through
+  `AlmostAllBSG.IsAlmostAllBSGModulus`.
+* `AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`:
+  Theorem 1.4 of Shao.
 -/
 
 @[expose] public section
@@ -54,42 +58,45 @@ def IsAlmostAllBSGModulus (G : Type*) [AddCommGroup G] [DecidableEq G] (K ε δ 
       ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
         #(A' + B') ≤ #(restrictedSumset Γ) + ε * N
 
-/-! ### Asymptotic inequalities in the dimension -/
+/-! ### Inequalities in the dimension -/
 
 /-- For `r > 1`, eventually `c * d ^ i < r ^ d`. -/
-lemma eventually_mul_pow_lt_pow (c : ℝ) (i : ℕ) {r : ℝ} (hr : 1 < r) :
+private lemma eventually_mul_pow_lt_pow (c : ℝ) (i : ℕ) {r : ℝ} (hr : 1 < r) :
     ∀ᶠ d : ℕ in atTop, c * d ^ i < r ^ d := by
   filter_upwards [(tendsto_pow_const_div_const_pow_of_one_lt i hr).eventually
     (gt_mem_nhds (by positivity : (0 : ℝ) < 1 / (|c| + 1)))] with d hd
   rw [div_lt_div_iff₀ (pow_pos (by linarith) d) (by positivity)] at hd
   nlinarith [le_abs_self c, (by positivity : (0 : ℝ) ≤ d ^ i)]
 
-/-- For `r ≥ 0`, eventually `c * r ^ d * d ^ i ≤ d ^ d`. -/
-lemma eventually_mul_pow_mul_pow_le (c : ℝ) {r : ℝ} (hr : 0 ≤ r) (i : ℕ) :
-    ∀ᶠ d : ℕ in atTop, c * r ^ d * d ^ i ≤ (d : ℝ) ^ d := by
-  filter_upwards [eventually_mul_pow_lt_pow c i one_lt_two,
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * r)] with d h₁ h₂
-  rw [mul_right_comm]
-  grw [h₁.le, ← mul_pow, h₂]
-
-/-- The volume of the unit ball in dimension `1 ≤ n ≤ d` is at least `1 / d ^ d`. -/
-private lemma one_div_pow_le_unitBallVolume {n d : ℕ} (hn : 1 ≤ n) (hnd : n ≤ d) :
-    1 / (d : ℝ) ^ d ≤ unitBallVolume n := by
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hd' : (n : ℝ) ≤ d := by exact_mod_cast hnd
-  grw [← two_div_sqrt_pow_le_unitBallVolume hn, ← one_div_pow,
-    pow_le_pow_of_le_one (by positivity) (div_le_one_of_le₀ (by linarith) (by positivity)) hnd,
-    ← hd', sqrt_le_self_iff.2 (.inr hn')]
-  gcongr
+/-- `16 ^ d = (2 ^ d) ^ 4`. -/
+private lemma sixteen_pow_eq (d : ℕ) : (16 : ℝ) ^ d = (2 ^ d) ^ 4 := by
+  rw [← pow_mul, pow_mul']
   norm_num
+
+/-- For `1 ≤ d`, the volume of the unit ball in dimension `d` is at least `(2 / d) ^ d`. -/
+private lemma two_div_pow_le_unitBallVolume {d : ℕ} (hd : 1 ≤ d) :
+    (2 / d) ^ d ≤ unitBallVolume d := by
+  grw [← two_div_sqrt_pow_le_unitBallVolume hd, sqrt_le_self_iff.2 (.inr (by exact_mod_cast hd))]
 
 /-! ### The parameters of the counterexample -/
 
-/-- The relative thickness `η = 1 / (2 * 4 ^ d)` of the shell in dimension `d`. -/
-private noncomputable def thickness (d : ℕ) : ℝ := 1 / (2 * 4 ^ d)
+/-- The relative thickness `η = 1 / 2 ^ (4 * d)` of the shell in dimension `d`. -/
+private noncomputable def thickness (d : ℕ) : ℝ := 1 / 2 ^ (4 * d)
 
-/-- The height `κ = 2 / d ^ 8` of the caps cut off from the shell in dimension `d`. -/
-private noncomputable def capHeight (d : ℕ) : ℝ := 2 / d ^ 8
+/-- The height `κ = 1 / 2 ^ 50` of the caps cut off from the shell. -/
+private noncomputable def capHeight : ℝ := 1 / 2 ^ 50
+
+/-- The robust sumset threshold `ε₀ = 1 / 2 ^ (15 * d)` in dimension `d`. -/
+private noncomputable def sumsetThreshold (d : ℕ) : ℝ := 1 / 2 ^ (15 * d)
+
+/-- The endpoint window `θ = 1 / 2 ^ (9 * d)` in dimension `d`. -/
+private noncomputable def endpointWindow (d : ℕ) : ℝ := 1 / 2 ^ (9 * d)
+
+/-- The proportion `μ = 1 / 2 ^ (35 * d)` of the set near its left end in dimension `d`. -/
+private noncomputable def leftProportion (d : ℕ) : ℝ := 1 / 2 ^ (35 * d)
+
+/-- The interval length ratio `Λ = 2 ^ (9 * d)` in dimension `d`. -/
+private noncomputable def lengthRatio (d : ℕ) : ℝ := 2 ^ (9 * d)
 
 /-- The thickness of the shell is positive. -/
 private lemma thickness_pos (d : ℕ) : 0 < thickness d := by
@@ -99,202 +106,159 @@ private lemma thickness_pos (d : ℕ) : 0 < thickness d := by
 /-- The thickness of the shell is at most `1 / 4`. -/
 private lemma thickness_le {d : ℕ} (hd : 1 ≤ d) : thickness d ≤ 1 / 4 := by
   rw [thickness]
-  gcongr
-  linarith [le_self_pow₀ (by norm_num : (1 : ℝ) ≤ 4) (by grind : d ≠ 0)]
+  grw [← pow_le_pow_right₀ one_le_two (by grind : 4 ≤ 4 * d)]
+  norm_num
 
 /-- The height of the caps is positive. -/
-private lemma capHeight_pos {d : ℕ} (hd : 1 ≤ d) : 0 < capHeight d := by
+private lemma capHeight_pos : 0 < capHeight := by
   rw [capHeight]
   positivity
 
 /-- The height of the caps is at most `1 / 2`. -/
-private lemma capHeight_le {d : ℕ} (hd : 2 ≤ d) : capHeight d ≤ 1 / 2 := by
-  rw [capHeight, div_le_div_iff₀ (by positivity) two_pos]
-  nlinarith [pow_le_pow_left₀ zero_le_two (by exact_mod_cast hd : (2 : ℝ) ≤ d) 8]
-
-/-- The `d * d` dyadic scales suffice: eventually `800 * d * 2 ^ d < η * 2 ^ (d * d)`. -/
-private lemma eventually_lt_thickness_mul_two_pow :
-    ∀ᶠ d : ℕ in atTop, 800 * d * 2 ^ d < thickness d * 2 ^ (d * d) := by
-  filter_upwards [eventually_mul_pow_mul_pow_le 1601 (by norm_num : (0 : ℝ) ≤ 2 * 4) 1,
-    eventually_ge_atTop 1] with d hd h₁
-  have : (d : ℝ) ^ d ≤ (2 ^ d) ^ d :=
-    pow_le_pow_left₀ (by positivity) (by exact_mod_cast Nat.lt_two_pow_self.le) d
-  rw [thickness, pow_mul, div_mul_eq_mul_div, lt_div_iff₀ (by positivity)]
-  rw [mul_pow] at hd
-  nlinarith [mul_pos (mul_pos (by exact_mod_cast h₁ : (0 : ℝ) < d) (pow_pos two_pos d))
-    (pow_pos four_pos d)]
-
-/-- The robust sumset threshold `ε₀ = 1 / (d ^ d) ^ 2` is small enough for the `d * d` dyadic
-scales. -/
-private lemma eventually_mul_le_thickness_sq :
-    ∀ᶠ d : ℕ in atTop,
-      1 / ((d : ℝ) ^ d) ^ 2 * (1440 * (d * d : ℕ) * 20 ^ d * (400 * d * 2 ^ d) ^ 2) ≤
-        thickness d ^ 2 * unitBallVolume (d - 1) := by
-  filter_upwards [eventually_mul_pow_mul_pow_le (4 * 1440 * 160000)
-    (by norm_num : (0 : ℝ) ≤ 4 * 4 * 20 * 2 * 2) 4, eventually_ge_atTop 2] with d hd h₂
-  grw [← one_div_pow_le_unitBallVolume (by grind : 1 ≤ d - 1) (Nat.sub_le d 1)]
-  simp only [mul_pow] at hd
-  rw [thickness]
-  push_cast
-  field_simp
-  linarith
-
-/-- The caps are small compared to the robust sumset threshold `ε₀ = 1 / (d ^ d) ^ 2`. -/
-private lemma eventually_mul_sqrt_pow_le :
-    ∀ᶠ d : ℕ in atTop, 16 * capHeight d * unitBallVolume (d - 1) * √(2 * capHeight d) ^ (d - 1) ≤
-      1 / ((d : ℝ) ^ d) ^ 2 * thickness d * unitBallVolume d := by
-  filter_upwards [eventually_mul_pow_mul_pow_le 32 (by norm_num : (0 : ℝ) ≤ 2 * 2 * 4) 0,
-    eventually_ge_atTop 2] with d hd h₂
-  rw [capHeight, thickness, (by ring : 2 * (2 / (d : ℝ) ^ 8) = (2 / d ^ 4) ^ 2),
-    sqrt_sq (by positivity), pow_sub₀ _ (by positivity) (by grind : 1 ≤ d)]
-  grw [unitBallVolume_le, pow_le_pow_right₀ one_le_two (Nat.sub_le d 1),
-    ← one_div_pow_le_unitBallVolume (by grind : 1 ≤ d) le_rfl]
-  simp only [mul_pow] at hd
-  rw [div_pow]
-  field_simp
-  rw [pow_right_comm _ 4 d]
-  nlinarith [mul_le_mul_of_nonneg_right hd (by positivity : (0 : ℝ) ≤ ((d : ℝ) ^ d) ^ 3),
-    one_le_pow₀ (Nat.one_le_cast.2 (by grind) : (1 : ℝ) ≤ d) (n := 4),
-    (by positivity : (0 : ℝ) ≤ ((d : ℝ) ^ d) ^ 4)]
-
-/-- The endpoint window `θ = 1 / (d ^ d) ^ 2` is narrow enough. -/
-private lemma eventually_mul_le_thickness_mul :
-    ∀ᶠ d : ℕ in atTop, 8 * 10 ^ d * (1 / ((d : ℝ) ^ d) ^ 2) ≤ thickness d * unitBallVolume d := by
-  filter_upwards [eventually_mul_pow_mul_pow_le 16 (by norm_num : (0 : ℝ) ≤ 10 * 4) 0,
-    eventually_ge_atTop 1] with d hd h₁
-  rw [thickness]
-  grw [← one_div_pow_le_unitBallVolume h₁ le_rfl]
-  simp only [mul_pow] at hd
-  field_simp
-  linarith
-
-/-- The interval length ratio `Λ = 8 * 10 ^ d * 4 ^ d * d ^ d` is large enough. -/
-private lemma le_mul_thickness {d : ℕ} (hd : 1 ≤ d) :
-    4 * 10 ^ d ≤ 8 * 10 ^ d * 4 ^ d * (d : ℝ) ^ d * thickness d * unitBallVolume d := by
-  rw [thickness]
-  grw [← one_div_pow_le_unitBallVolume hd le_rfl]
-  field_simp
+private lemma capHeight_le : capHeight ≤ 1 / 2 := by
+  rw [capHeight]
   norm_num
 
-/-- If `24 ^ 4 * d ^ 4 < 8 ^ d`, then `(24 * d * 2 ^ (d / 4)) ^ d ≤ (2 ^ d) ^ d`. -/
-private lemma mul_two_rpow_pow_le {d : ℕ} (hd : 24 ^ 4 * (d : ℝ) ^ 4 < 8 ^ d) :
-    (2 * 2 * 2 * 3 * d * (2 : ℝ) ^ ((d : ℝ) / 4)) ^ d ≤ (2 ^ d) ^ d := by
-  have hx₄ : ((2 : ℝ) ^ ((d : ℝ) / 4)) ^ 4 = 2 ^ d := by
-    rw [← rpow_natCast, ← rpow_mul two_pos.le]
+/-- The robust sumset threshold is at most `1 / 5`. -/
+private lemma sumsetThreshold_le {d : ℕ} (hd : 1 ≤ d) : sumsetThreshold d ≤ 1 / 5 := by
+  rw [sumsetThreshold]
+  grw [← pow_le_pow_right₀ one_le_two (by grind : 15 ≤ 15 * d)]
+  norm_num
+
+/-- The `6 * d` dyadic scales suffice: eventually `800 * d * 2 ^ d < η * 2 ^ (6 * d)`. -/
+private lemma eventually_lt_thickness_mul_two_pow :
+    ∀ᶠ d : ℕ in atTop, 800 * d * 2 ^ d < thickness d * 2 ^ (6 * d) := by
+  filter_upwards [eventually_mul_pow_lt_pow 800 1 one_lt_two] with d hd
+  rw [pow_one] at hd
+  rw [thickness, pow_mul', pow_mul']
+  field_simp
+  nlinarith [mul_lt_mul_of_pos_right hd (by positivity : (0 : ℝ) < (2 ^ d) ^ 5)]
+
+/-- The robust sumset threshold `ε₀` is small enough for the `6 * d` dyadic scales. -/
+private lemma eventually_mul_le_thickness_sq :
+    ∀ᶠ d : ℕ in atTop,
+      sumsetThreshold d * (2880 * (6 * d : ℕ) * 12 ^ d * (400 * d * 2 ^ d) ^ 2) ≤
+        thickness d ^ 2 := by
+  filter_upwards [eventually_mul_pow_lt_pow (2880 * 6 * 400 ^ 2) 3 one_lt_two] with d hd
+  have h₁₂ : (12 : ℝ) ^ d ≤ (2 ^ d) ^ 4 := by
+    grw [← sixteen_pow_eq, (by norm_num : (12 : ℝ) ≤ 16)]
+  rw [sumsetThreshold, thickness, pow_mul', pow_mul']
+  push_cast
+  field_simp
+  nlinarith [mul_le_mul hd.le h₁₂ (by positivity) (by positivity),
+    (by positivity : (0 : ℝ) ≤ (2 ^ d) ^ 2)]
+
+/-- The caps are small compared to the robust sumset threshold `ε₀`. -/
+private lemma mul_sqrt_pow_le {d : ℕ} (hd : 3 ≤ d) :
+    16 * capHeight * unitBallVolume (d - 1) * √(2 * capHeight) ^ (d - 1) ≤
+      sumsetThreshold d * thickness d * unitBallVolume d := by
+  have hV := unitBallVolume_le_two_pow_mul (by grind : 2 ≤ d - 1)
+  rw [Nat.sub_add_cancel (by grind)] at hV
+  rw [capHeight]
+  have hκ : √(2 * (1 / 2 ^ 50)) ≤ 1 / 2 ^ 24 := by
+    rw [sqrt_le_left (by positivity)]
     norm_num
-  have hx₃ : 24 * d ≤ ((2 : ℝ) ^ ((d : ℝ) / 4)) ^ 3 := by
-    apply le_of_pow_le_pow_left₀ four_ne_zero (by positivity)
-    rw [pow_right_comm, hx₄, pow_right_comm, mul_pow]
-    norm_num
-    linarith
-  rw [← hx₄]
-  gcongr
-  nlinarith [(by positivity : (0 : ℝ) < 2 ^ ((d : ℝ) / 4))]
+  have := unitBallVolume_pos d
+  grw [hV, hκ, pow_le_pow_right₀ one_le_two (Nat.sub_le d 1)]
+  rw [pow_sub₀ _ (by positivity) (by grind : 1 ≤ d), sumsetThreshold, thickness, pow_mul',
+    pow_mul', one_div_pow, pow_right_comm _ 24 d]
+  field_simp
+  nlinarith [one_le_pow₀ (one_le_pow₀ one_le_two : (1 : ℝ) ≤ 2 ^ d) (n := 4)]
+
+/-- The endpoint window `θ` is narrow enough. -/
+private lemma eventually_mul_endpointWindow_le :
+    ∀ᶠ d : ℕ in atTop, 40 * 16 ^ (d + 1) * d * endpointWindow d ≤ thickness d := by
+  filter_upwards [eventually_mul_pow_lt_pow 640 1 one_lt_two] with d hd
+  rw [pow_one] at hd
+  rw [pow_succ, sixteen_pow_eq, endpointWindow, thickness, pow_mul', pow_mul']
+  field_simp
+  nlinarith [mul_le_mul_of_nonneg_right hd.le (by positivity : (0 : ℝ) ≤ (2 ^ d) ^ 8)]
+
+/-- The interval length ratio `Λ` is large enough. -/
+private lemma eventually_le_lengthRatio_mul :
+    ∀ᶠ d : ℕ in atTop, 4 * 16 ^ (d + 1) * d ≤ lengthRatio d * thickness d := by
+  filter_upwards [eventually_mul_pow_lt_pow 64 1 one_lt_two] with d hd
+  rw [pow_one] at hd
+  rw [pow_succ, sixteen_pow_eq, lengthRatio, thickness, pow_mul', pow_mul']
+  field_simp
+  nlinarith [mul_le_mul_of_nonneg_right hd.le (by positivity : (0 : ℝ) ≤ (2 ^ d) ^ 8)]
 
 /-- The shell has few three-term progressions: eventually
-`4 * (3 * √(2 * η)) ^ d ≤ 2 ^ (-d ^ 2 / 4) * η * unitBallVolume d`. -/
+`4 * (3 * √(2 * η)) ^ d ≤ 1 / 2 ^ (d ^ 2) * η * unitBallVolume d`. -/
 private lemma eventually_four_mul_pow_le :
-    ∀ᶠ d : ℕ in atTop, 4 * (3 * √(2 * thickness d)) ^ d ≤
-      (2 : ℝ) ^ (-((d : ℝ) ^ 2 / 4)) * thickness d * unitBallVolume d := by
-  filter_upwards [eventually_mul_pow_lt_pow (24 ^ 4) 4 (by norm_num : (1 : ℝ) < 8),
-    eventually_ge_atTop 3] with d hd h₃
-  have h₄ : (4 : ℝ) ^ d = (2 ^ d) ^ 2 := by
-    rw [← pow_mul, mul_comm, pow_mul]
+    ∀ᶠ d : ℕ in atTop,
+      4 * (3 * √(2 * thickness d)) ^ d ≤ 1 / 2 ^ (d ^ 2) * thickness d * unitBallVolume d := by
+  filter_upwards [eventually_mul_pow_lt_pow 96 1 one_lt_two, eventually_ge_atTop 2] with d hd h₂
+  rw [pow_one] at hd
+  have h₉₆ : (96 * d : ℝ) ^ d ≤ (2 ^ d) ^ d := pow_le_pow_left₀ (by positivity) hd.le d
+  rw [mul_pow, (by norm_num : (96 : ℝ) = 16 * 6), mul_pow, sixteen_pow_eq] at h₉₆
+  rw [thickness, pow_mul']
+  have hη : 3 * √(2 * (1 / (2 ^ d) ^ 4)) ≤ 6 / (2 ^ d) ^ 2 := by
+    rw [← le_div_iff₀' three_pos, sqrt_le_left (by positivity)]
+    field_simp
     norm_num
-  have h₂ := mul_two_rpow_pow_le hd
-  rw [rpow_neg two_pos.le, (by ring : (d : ℝ) ^ 2 / 4 = d / 4 * d), rpow_mul_natCast two_pos.le,
-    thickness, h₄, (by ring : 2 * (1 / (2 * ((2 : ℝ) ^ d) ^ 2)) = (1 / 2 ^ d) ^ 2),
-    sqrt_sq (by positivity)]
-  grw [← one_div_pow_le_unitBallVolume (by grind : 1 ≤ d) le_rfl]
-  simp only [mul_pow] at h₂
-  rw [mul_one_div, div_pow]
+  grw [hη, ← two_div_pow_le_unitBallVolume (by grind)]
+  rw [sq d, pow_mul (2 : ℝ) d d, div_pow, div_pow, pow_right_comm _ 2 d]
   field_simp
-  nlinarith [mul_le_mul_of_nonneg_right (pow_le_pow_right₀ one_le_two h₃ : (2 : ℝ) ^ 3 ≤ 2 ^ d)
-    (by positivity : (0 : ℝ) ≤ (2 ^ d) ^ 2 * 3 ^ d * (d : ℝ) ^ d * ((2 : ℝ) ^ ((d : ℝ) / 4)) ^ d)]
+  nlinarith [mul_le_mul_of_nonneg_right (pow_le_pow_right₀ one_le_two h₂ : (2 : ℝ) ^ 2 ≤ 2 ^ d)
+    (by positivity : (0 : ℝ) ≤ 6 ^ d * (2 ^ d) ^ 3 * d ^ d)]
 
-/-- The factor `√κ ^ (d - 3)` is at least `1 / (d ^ d) ^ 4`. -/
-private lemma one_div_pow_le_sqrt_capHeight_pow {d : ℕ} (hd : 3 ≤ d) :
-    1 / ((d : ℝ) ^ d) ^ 4 ≤ √(capHeight d) ^ (d - 3) := by
-  have : 1 / (d : ℝ) ^ 4 ≤ √(capHeight d) := by
-    rw [capHeight, le_sqrt (by positivity) (by positivity), div_pow, ← pow_mul]
-    gcongr
-    norm_num
-  rw [← pow_right_comm, ← one_div_pow]
-  grw [this]
-  exact pow_le_pow_of_le_one (sqrt_nonneg _)
-    (sqrt_le_one.2 (by linarith [capHeight_le (by grind : 2 ≤ d)])) (Nat.sub_le d 3)
-
-/-- The product `κ * η` is at most `min κ η`. -/
-private lemma capHeight_mul_thickness_le_min {d : ℕ} (hd : 2 ≤ d) :
-    capHeight d * thickness d ≤ min (capHeight d) (thickness d) :=
-  le_min (mul_le_of_le_one_right (capHeight_pos (by grind)).le
-      (by linarith [thickness_le (by grind : 1 ≤ d)]))
-    (mul_le_of_le_one_left (thickness_pos d).le (by linarith [capHeight_le hd]))
-
-/-- A proportion `μ = 1 / (d ^ d) ^ 8` of the set lies near its left end. -/
+/-- A proportion `μ` of the set lies near its left end. -/
 private lemma eventually_mul_le_min :
-    ∀ᶠ d : ℕ in atTop, 8 * d * thickness d * unitBallVolume d * (1 / ((d : ℝ) ^ d) ^ 8) ≤
-      1 / ((d : ℝ) ^ d) ^ 2 * unitBallVolume (d - 1) * √(capHeight d) ^ (d - 3) *
-        min (capHeight d) (thickness d) := by
-  filter_upwards [eventually_mul_pow_mul_pow_le 4 zero_le_two 9, eventually_ge_atTop 3]
+    ∀ᶠ d : ℕ in atTop, 8 * d * thickness d * unitBallVolume d * leftProportion d ≤
+      endpointWindow d * unitBallVolume (d - 1) * √capHeight ^ (d - 3) *
+        min capHeight (thickness d) := by
+  filter_upwards [eventually_mul_pow_lt_pow (2 ^ 54) 1 one_lt_two, eventually_ge_atTop 3]
     with d hd h₃
-  have hκ := one_div_pow_le_sqrt_capHeight_pow h₃
-  have hmin := capHeight_mul_thickness_le_min (by grind : 2 ≤ d)
-  simp only [capHeight, thickness] at hκ hmin ⊢
-  grw [← one_div_pow_le_unitBallVolume (by grind : 1 ≤ d - 1) (Nat.sub_le d 1), ← hmin, ← hκ,
-    unitBallVolume_le d]
+  rw [pow_one] at hd
+  have hV := unitBallVolume_succ_le (d - 1)
+  rw [Nat.sub_add_cancel (by grind)] at hV
+  have hmin : capHeight * thickness d ≤ min capHeight (thickness d) :=
+    le_min (mul_le_of_le_one_right capHeight_pos.le (by linarith [thickness_le (by grind : 1 ≤ d)]))
+      (mul_le_of_le_one_left (thickness_pos d).le (by linarith [capHeight_le]))
+  have := unitBallVolume_pos (d - 1)
+  simp only [capHeight, thickness, leftProportion, endpointWindow] at hmin ⊢
+  grw [hV, ← hmin]
+  rw [(by norm_num : (1 : ℝ) / 2 ^ 50 = (1 / 2 ^ 25) ^ 2), sqrt_sq (by positivity)]
+  grw [← pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.sub_le d 3)]
+  rw [pow_mul', pow_mul', pow_mul', one_div_pow, pow_right_comm _ 25 d]
   field_simp
-  linarith
+  nlinarith [mul_le_mul_of_nonneg_right hd.le (by positivity : (0 : ℝ) ≤ (2 ^ d) ^ 25)]
 
-/-- The threshold `ε = ν / d ^ (10 * d)` is small compared to `ε₀` and `μ`. -/
+/-- The threshold `ε = ν / 2 ^ (45 * d)` is small compared to `ε₀` and `μ`. -/
 private lemma eventually_mul_le_mul_min :
     ∀ᶠ d : ℕ in atTop, ∀ ν : ℝ, 0 < ν →
-      240 * (8 * 10 ^ d * 4 ^ d * (d : ℝ) ^ d + 1) * (ν / d ^ (10 * d)) ≤
-        ν * min (1 / ((d : ℝ) ^ d) ^ 2 / 2) (1 / ((d : ℝ) ^ d) ^ 8) := by
-  filter_upwards [eventually_mul_pow_mul_pow_le 2160 (by norm_num : (0 : ℝ) ≤ 10 * 4) 0]
-    with d hd ν hν
-  simp only [mul_pow, pow_zero, mul_one] at hd
-  have h₁ : (1 : ℝ) ≤ 10 ^ d * 4 ^ d :=
-    one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num)) (one_le_pow₀ (by norm_num))
-  rw [pow_mul']
-  generalize (d : ℝ) ^ d = N at hd ⊢
-  have hN : 2 ≤ N := by nlinarith
-  have h₂ : N ^ 2 * 2 ≤ N ^ 8 := by
-    nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ zero_le_two hN 6) (sq_nonneg N)]
-  rw [div_div, min_eq_right (one_div_le_one_div_of_le (by positivity) h₂)]
-  calc 240 * (8 * 10 ^ d * 4 ^ d * N + 1) * (ν / N ^ 10) ≤ N ^ 2 * (ν / N ^ 10) := by
-        gcongr
-        nlinarith
-    _ = ν * (1 / N ^ 8) := by field_simp
-
-/-- The robust sumset threshold `ε₀ = 1 / (d ^ d) ^ 2` is at most `1 / 5`. -/
-private lemma one_div_sq_le {d : ℕ} (hd : 3 ≤ d) : 1 / ((d : ℝ) ^ d) ^ 2 ≤ 1 / 5 := by
-  have : (3 : ℝ) ≤ d ^ d := by
-    norm_cast
-    grw [← Nat.le_self_pow (by grind) d]
-    exact hd
-  exact one_div_le_one_div_of_le (by norm_num) (by nlinarith)
+      240 * (lengthRatio d + 1) * (ν / 2 ^ (45 * d)) ≤
+        ν * min (sumsetThreshold d / 2) (leftProportion d) := by
+  filter_upwards [eventually_mul_pow_lt_pow 480 0 one_lt_two] with d hd ν hν
+  rw [pow_zero, mul_one] at hd
+  rw [lengthRatio, sumsetThreshold, leftProportion, pow_mul', pow_mul', pow_mul', pow_mul',
+    min_eq_right ?_]
+  · field_simp
+    nlinarith [one_le_pow₀ (by linarith : (1 : ℝ) ≤ 2 ^ d) (n := 9)]
+  · field_simp
+    nlinarith [le_self_pow₀ (by linarith : (1 : ℝ) ≤ 2 ^ d) (by norm_num : 20 ≠ 0)]
 
 /-- **The counterexample** for large `d`. For every large `d` and `0 < ν ≤ 1` there are `A ⊆ ℤ` and
-`Γ ⊆ A ×ˢ A` with at least `(1 - 2 ^ (-d ^ 2 / 4)) * #A ^ 2` pairs and
+`Γ ⊆ A ×ˢ A` with at least `(1 - 1 / 2 ^ (d ^ 2)) * #A ^ 2` pairs and
 `#(restrictedSumset Γ) ≤ (2 + ν) * #A`, such that every `A', B' ⊆ A` with at least `(1 - ε) * #A`
-elements each, where `ε = ν / d ^ (10 * d)`, have `#(restrictedSumset Γ) + ε * #A < #(A' + B')`. -/
+elements each, where `ε = ν / 2 ^ (45 * d)`, have `#(restrictedSumset Γ) + ε * #A < #(A' + B')`. -/
 lemma exists_counterexample :
     ∃ d₀ : ℕ, ∀ d ≥ d₀, ∀ ν : ℝ, 0 < ν → ν ≤ 1 →
-      ∃ A : Finset ℤ, ∃ Γ ⊆ A ×ˢ A, (1 - (2 : ℝ) ^ (-((d : ℝ) ^ 2 / 4))) * #A ^ 2 ≤ #Γ ∧
+      ∃ A : Finset ℤ, ∃ Γ ⊆ A ×ˢ A, (1 - 1 / (2 : ℝ) ^ (d ^ 2)) * #A ^ 2 ≤ #Γ ∧
         #(restrictedSumset Γ) ≤ (2 + ν) * #A ∧
-          ∀ A' ⊆ A, ∀ B' ⊆ A, (1 - ν / d ^ (10 * d)) * #A ≤ #A' →
-            (1 - ν / d ^ (10 * d)) * #A ≤ #B' →
-              #(restrictedSumset Γ) + ν / d ^ (10 * d) * #A < #(A' + B') := by
+          ∀ A' ⊆ A, ∀ B' ⊆ A, (1 - ν / 2 ^ (45 * d)) * #A ≤ #A' →
+            (1 - ν / 2 ^ (45 * d)) * #A ≤ #B' →
+              #(restrictedSumset Γ) + ν / 2 ^ (45 * d) * #A < #(A' + B') := by
   refine eventually_atTop.1 ?_
   filter_upwards [eventually_ge_atTop 3, eventually_lt_thickness_mul_two_pow,
-    eventually_mul_le_thickness_sq, eventually_mul_sqrt_pow_le, eventually_mul_le_thickness_mul,
-    eventually_four_mul_pow_le, eventually_mul_le_min, eventually_mul_le_mul_min]
-    with d h₃ hK hε₀ hcap hθ hδ hμ hεΛ
+    eventually_mul_le_thickness_sq, eventually_mul_endpointWindow_le,
+    eventually_le_lengthRatio_mul, eventually_four_mul_pow_le, eventually_mul_le_min,
+    eventually_mul_le_mul_min] with d h₃ hK hε₀ hθ hΛ hδ hμ hεΛ
   intro ν hν hν₁
   exact exists_counterexample_of_le h₃ (thickness_pos d) (thickness_le (by grind)) hK hε₀
-    (one_div_sq_le h₃) (capHeight_pos (by grind)) (capHeight_le (by grind)) hcap
-    (by positivity) hθ (le_mul_thickness (by grind)) hδ hμ hν hν₁ (by positivity) (hεΛ ν hν)
+    (sumsetThreshold_le (by grind)) capHeight_pos capHeight_le (mul_sqrt_pow_le h₃)
+    (by rw [endpointWindow]; positivity) hθ hΛ hδ hμ hν hν₁ (by positivity) (hεΛ ν hν)
 
 /-! ### Theorem 1.4 -/
 
@@ -313,101 +277,73 @@ lemma lt_of_isAlmostAllBSGModulus {K ε δ ε' δ' ν : ℝ} {A : Finset ℤ} {�
   grw [h₃, hεε'] at this
   exact lt_irrefl _ this
 
-/-- The dimension `⌊log D / (20 * log (log D))⌋₊` of the counterexample used against the ratio
+/-- The dimension `⌊log D / 32⌋₊` of the counterexample used against the ratio
 `D = min (K - 2) 1 / ε`. -/
-private noncomputable def dimension (D : ℝ) : ℕ := ⌊log D / (20 * log (log D))⌋₊
+private noncomputable def dimension (D : ℝ) : ℕ := ⌊log D / 32⌋₊
 
-/-- Eventually `1 ≤ log (log D)` and `M ≤ log D / (40 * log (log D))`. -/
-private lemma eventually_le_div_log_log (M : ℝ) :
-    ∀ᶠ D : ℝ in atTop, 1 ≤ log (log D) ∧ M ≤ log D / (40 * log (log D)) := by
-  have : ∀ᶠ L : ℝ in atTop, 1 ≤ log L ∧ M ≤ L / (40 * log L) := by
-    filter_upwards [tendsto_log_atTop.eventually_ge_atTop 1,
-      isLittleO_log_id_atTop.bound (by positivity : (0 : ℝ) < 1 / (40 * (|M| + 1))),
-      eventually_ge_atTop 0] with L h₁ h₂ h₃
-    refine ⟨h₁, ?_⟩
-    rw [norm_of_nonneg (by linarith), id, norm_of_nonneg h₃, div_mul_eq_mul_div, one_mul,
-      le_div_iff₀ (by positivity)] at h₂
-    rw [le_div_iff₀ (by positivity)]
-    nlinarith [le_abs_self M]
-  exact tendsto_log_atTop.eventually this
-
-/-- The dimension is at least `log D / (40 * log (log D))`. -/
-private lemma div_le_dimension {D : ℝ} (h₁ : 1 ≤ log (log D))
-    (h₂ : 1 ≤ log D / (40 * log (log D))) : log D / (40 * log (log D)) ≤ dimension D := by
-  have : log D / (20 * log (log D)) = 2 * (log D / (40 * log (log D))) := by
-    field_simp
-    ring
+/-- For `64 ≤ log D`, the dimension is at least `log D / 64`. -/
+private lemma div_le_dimension {D : ℝ} (h : 64 ≤ log D) : log D / 64 ≤ dimension D := by
   rw [dimension]
-  linarith [Nat.lt_floor_add_one (log D / (20 * log (log D)))]
+  linarith [Nat.lt_floor_add_one (log D / 32)]
 
-/-- The dimension `d` satisfies `d ^ (10 * d) ≤ D`. -/
-private lemma pow_dimension_le {D : ℝ} (hD : 0 < D) (h₁ : 1 ≤ log (log D))
-    (h₂ : 1 ≤ log D / (40 * log (log D))) : (dimension D : ℝ) ^ (10 * dimension D) ≤ D := by
-  have hn : (1 : ℝ) ≤ dimension D := by linarith [div_le_dimension h₁ h₂]
-  have hL : 0 < log D := by
-    rw [le_div_iff₀ (by positivity)] at h₂
-    linarith
-  have hd : (dimension D : ℝ) ≤ log D / (20 * log (log D)) := Nat.floor_le (by positivity)
-  have : log (dimension D) ≤ log (log D) := by
-    gcongr
-    grw [hd]
-    exact div_le_self hL.le (by linarith)
+/-- `log 2 ≤ 32 / 45`, since `2 ≤ exp (16 / 45) ^ 2`. -/
+private lemma log_two_le : log 2 ≤ 32 / 45 := by
+  rw [log_le_iff_le_exp two_pos, (by norm_num : (32 / 45 : ℝ) = 16 / 45 + 16 / 45), exp_add]
+  nlinarith [quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 16 / 45)]
+
+/-- For `0 ≤ log D`, the dimension `d` satisfies `2 ^ (45 * d) ≤ D`, since `45 * log 2 ≤ 32`. -/
+private lemma two_pow_dimension_le {D : ℝ} (hD : 0 < D) (h : 0 ≤ log D) :
+    (2 : ℝ) ^ (45 * dimension D) ≤ D := by
+  have hd : (dimension D : ℝ) ≤ log D / 32 := Nat.floor_le (by positivity)
   rw [← log_le_log_iff (by positivity) hD, log_pow]
   push_cast
-  grw [this, hd]
-  field_simp
-  linarith
+  nlinarith [log_two_le, log_pos one_lt_two]
 
 /-- The counterexample in the dimension of `D = ν / ε` has threshold at least `ε`. -/
-private lemma le_div_pow_dimension {ν ε : ℝ} (hν : 0 < ν) (hε : 0 < ε)
-    (h₁ : 1 ≤ log (log (ν / ε))) (h₂ : 1 ≤ log (ν / ε) / (40 * log (log (ν / ε)))) :
-    ε ≤ ν / dimension (ν / ε) ^ (10 * dimension (ν / ε)) := by
-  have : (0 : ℝ) < dimension (ν / ε) := by linarith [div_le_dimension h₁ h₂]
-  grw [pow_dimension_le (by positivity) h₁ h₂, div_div_cancel₀ hν.ne']
+private lemma le_div_two_pow_dimension {ν ε : ℝ} (hν : 0 < ν) (hε : 0 < ε) (h : 0 ≤ log (ν / ε)) :
+    ε ≤ ν / 2 ^ (45 * dimension (ν / ε)) := by
+  grw [two_pow_dimension_le (by positivity) h, div_div_cancel₀ hν.ne']
 
-/-- If `L / (40 * l) ≤ x`, then `2 ^ (-x ^ 2 / 4) ≤ exp (-(log 2 / 6400) * L ^ 2 / l ^ 2)`. -/
-private lemma two_rpow_le_exp {L l x : ℝ} (hx : L / (40 * l) ≤ x) (h : 0 ≤ L / (40 * l)) :
-    (2 : ℝ) ^ (-(x ^ 2 / 4)) ≤ exp (-(log 2 / 6400) * L ^ 2 / l ^ 2) := by
-  rw [rpow_def_of_pos two_pos, exp_le_exp]
-  grw [← hx]
-  apply le_of_eq
-  ring
+/-- If `L / 64 ≤ d`, then `1 / 2 ^ (d ^ 2) ≤ exp (-(log 2 / 4096) * L ^ 2)`. -/
+private lemma one_div_two_pow_sq_le_exp {L : ℝ} {d : ℕ} (hd : L / 64 ≤ d) (hL : 0 ≤ L) :
+    1 / (2 : ℝ) ^ (d ^ 2) ≤ exp (-(log 2 / 4096) * L ^ 2) := by
+  rw [← rpow_natCast, rpow_def_of_pos two_pos, one_div, ← exp_neg, exp_le_exp]
+  push_cast
+  nlinarith [log_pos one_lt_two, pow_le_pow_left₀ (by positivity) hd 2]
 
 /-- Theorem 1.4 of Shao, stated through `IsAlmostAllBSGModulus`: there is an absolute `c > 0` such
 that if `IsAlmostAllBSGModulus ℤ K ε δ` for `K > 2` and `ε > 0`, and `D = min (K - 2) 1 / ε` is
-large enough, then `δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`. -/
+large enough, then `δ ≤ exp (-c * log D ^ 2)`. -/
 lemma exists_forall_le_exp_of_isAlmostAllBSGModulus :
     ∃ c > (0 : ℝ), ∃ D₀ : ℝ, ∀ K ε δ : ℝ, 2 < K → 0 < ε → D₀ ≤ min (K - 2) 1 / ε →
-      IsAlmostAllBSGModulus ℤ K ε δ →
-        δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2 / log (log (min (K - 2) 1 / ε)) ^ 2) := by
+      IsAlmostAllBSGModulus ℤ K ε δ → δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2) := by
   obtain ⟨d₀, hd₀⟩ := exists_counterexample
-  obtain ⟨D₀, hD₀⟩ := eventually_atTop.1 ((eventually_le_div_log_log 1).and
-    (eventually_le_div_log_log (d₀ + 1)))
-  refine ⟨log 2 / 6400, by positivity, D₀, ?_⟩
+  refine ⟨log 2 / 4096, by positivity, exp (64 * (d₀ + 1)), ?_⟩
   intro K ε δ hK hε hD h
-  obtain ⟨⟨h₁, h₂⟩, -, h₃⟩ := hD₀ _ hD
   have hν : 0 < min (K - 2) 1 := lt_min (by linarith) one_pos
-  have hd := div_le_dimension h₁ h₂
+  have hL := (le_log_iff_exp_le (div_pos hν hε)).2 hD
+  have hd := div_le_dimension (by linarith [(Nat.cast_nonneg d₀ : (0 : ℝ) ≤ d₀)] :
+    64 ≤ log (min (K - 2) 1 / ε))
   obtain ⟨A, Γ, hΓA, hΓ, hΓν, hA⟩ := hd₀ (dimension (min (K - 2) 1 / ε))
     (Nat.cast_le.1 (by linarith : (d₀ : ℝ) ≤ dimension (min (K - 2) 1 / ε)))
     (min (K - 2) 1) hν (min_le_right _ _)
-  grw [← two_rpow_le_exp hd (by linarith)]
+  grw [← one_div_two_pow_sq_le_exp hd (by linarith)]
   exact (lt_of_isAlmostAllBSGModulus hΓA hΓ hΓν hA (by linarith [min_le_left (K - 2) 1])
-    (le_div_pow_dimension hν hε h₁ h₂) h).le
+    (le_div_two_pow_dimension hν hε (by linarith)) h).le
 
 /-- **Theorem 1.4** of Shao. In Theorem 1.1 for `G = ℤ`, the modulus `δ` cannot depend polynomially
 on `ε` and `K - 2`: there is an absolute `c > 0` such that if `K > 2`, `ε > 0`,
 `D = min (K - 2) 1 / ε` is large enough, and for all `A` and `B` with `#A = #B = N` and all
 `Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs and `#(restrictedSumset Γ) ≤ K * N` there are
 `A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
-`#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`, then `δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`. -/
+`#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`, then `δ ≤ exp (-c * log D ^ 2)`. -/
 theorem exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add :
     ∃ c > (0 : ℝ), ∃ D₀ : ℝ, ∀ K ε δ : ℝ, 2 < K → 0 < ε → D₀ ≤ min (K - 2) 1 / ε →
       (∀ (A B : Finset ℤ) (Γ : Finset (ℤ × ℤ)) (N : ℕ), #A = N → #B = N → Γ ⊆ A ×ˢ B →
         (1 - δ) * N ^ 2 ≤ #Γ → #(restrictedSumset Γ) ≤ K * N →
           ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
             #(A' + B') ≤ #(restrictedSumset Γ) + ε * N) →
-        δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2 / log (log (min (K - 2) 1 / ε)) ^ 2) :=
+        δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2) :=
   exists_forall_le_exp_of_isAlmostAllBSGModulus
 
 end AlmostAllBSG

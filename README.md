@@ -3,6 +3,11 @@
 Lean 4 formalisation of the main results of Xuancheng Shao,
 [*On an almost all version of the Balog–Szemerédi–Gowers theorem*](https://arxiv.org/abs/1811.10707),
 Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}\_p^n$, and Theorem 1.4.
+Theorem 1.4 is proved in a stronger form, with a bound of the shape of Behrend's bound
+$\exp(-c \log^2 D)$ in place of $\exp(-c \log^2 D / (\log \log D)^2)$. The counterexample maps the
+lattice points of a thin shell to $\mathbb{Z}$ by a linear form $z \mapsto c \cdot z$ with a dense
+image, in place of the digit map of the paper. The argument is written up in
+[notes/behrend-shape.tex](notes/behrend-shape.tex).
 
 ## Results
 
@@ -54,10 +59,11 @@ $\left\lvert A +\_\Gamma B\right\rvert \le KN$ there are $A' \subseteq A$ and $B
 $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
 $\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N$, then
 
-$$\delta \le \exp\left(-c\thinspace \frac{\log^2 D}{(\log \log D)^2}\right).$$
+$$\delta \le \exp\left(-c \log^2 D\right).$$
 
 So in $\mathbb{Z}$ the modulus $\delta$ of Theorem 1.1 cannot be polynomial in $\varepsilon$ and
-$K - 2$.
+$K - 2$. The paper proves the weaker bound
+$\delta \le \exp\left(-c \log^2 D / (\log \log D)^2\right)$.
 
 [Solution.lean](AlmostAllBSGPalomar/Solution.lean) proves the statements of
 [Challenge.lean](AlmostAllBSGPalomar/Challenge.lean) by the library theorems.
@@ -74,12 +80,12 @@ $K - 2$.
 | `VectorSpace.lean` | The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ and Theorem 2 |
 | `EuclideanSpace/Volume.lean` | Volumes of balls and of slabs of annuli in Euclidean space |
 | `EuclideanSpace/LatticePoint.lean` | Counting lattice points by volume |
-| `Shell/Basic.lean` | The lattice points of a thin shell, and its trimmed version |
+| `EuclideanSpace/LinearForm.lean` | A linear form that is injective on the lattice points of a large ball |
+| `Shell/Basic.lean` | The lattice points of a thin shell, and its version trimmed in a direction $u$ |
 | `Shell/Progression.lean` | Few three-term progressions in the shell |
 | `Shell/Lens.lean` | The lower bound on the intersection of two shells |
 | `Shell/Size.lean` | The sizes of the shell, of its caps and of its outer layer |
 | `Shell/Sumset.lean` | The sumset of almost all of the shell |
-| `Digits.lean` | Reading lattice points as integers in base $10M$ |
 | `Padding.lean` | Padding a set of integers by an interval to bring its doubling close to 2 |
 | `Counterexample.lean` | The counterexample in $\mathbb{Z}$ with explicit conditions on its parameters |
 | `NonPolynomial.lean` | The choice of the parameters of the counterexample and Theorem 3 |

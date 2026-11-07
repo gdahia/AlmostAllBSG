@@ -5,8 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import AlmostAllBSG.EuclideanSpace.Volume
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -24,17 +23,21 @@ points of `S` has volume at least `#S`.
 
 ## Main statements
 
+* `AlmostAllBSG.inner_toE_toE`: `toE` turns the dot product into the inner product.
 * `AlmostAllBSG.volume_le_card`: a set covered by the `√d`-neighborhoods of `S` has volume at most
   `#S`.
 * `AlmostAllBSG.card_le_volume`: a set containing the `√d`-neighborhoods of `S` has volume at least
   `#S`.
 * `AlmostAllBSG.card_filter_dist_le_le`: at most `(2 * r + 1) ^ d` lattice points lie within `r` of
   a lattice point.
+* `AlmostAllBSG.card_filter_dist_le_le_mul_unitBallVolume`: at most
+  `(r + √d) ^ d * unitBallVolume d` lattice points lie within `r` of a lattice point.
 -/
 
 @[expose] public section
 
 open MeasureTheory Metric Finset
+open scoped RealInnerProductSpace
 
 namespace AlmostAllBSG
 
@@ -82,6 +85,10 @@ lemma toE_injective : Function.Injective (toE (d := d)) := by
   intro z w h
   ext i
   simpa using congrArg (· i) h
+
+/-- The inner product of `toE z` and `toE w` is the dot product of `z` and `w`. -/
+lemma inner_toE_toE (z w : Fin d → ℤ) : ⟪toE z, toE w⟫ = ((z ⬝ᵥ w : ℤ) : ℝ) := by
+  simp [PiLp.inner_apply, dotProduct, mul_comm]
 
 /-- The squared norm of `toE z` is the sum of the squares of the coordinates of `z`. -/
 lemma norm_toE_sq (z : Fin d → ℤ) : ‖toE z‖ ^ 2 = ∑ i, (z i : ℝ) ^ 2 := by
@@ -181,5 +188,20 @@ lemma card_filter_dist_le_le (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) {r
   simp only [Fintype.card_piFinset, hcard, prod_const, card_univ, Fintype.card_fin]
   push_cast
   grw [Nat.floor_le hr]
+
+/-- At most `(r + √d) ^ d * unitBallVolume d` lattice points lie within distance `r ≥ 0` of a
+lattice point `y`: their `√d`-neighborhoods lie in the ball of radius `r + √d` around `toE y`. -/
+lemma card_filter_dist_le_le_mul_unitBallVolume (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) {r : ℝ}
+    (hr : 0 ≤ r) :
+    #{z ∈ S | dist (toE z) (toE y) ≤ r} ≤ (r + √d) ^ d * unitBallVolume d := by
+  have h := card_le_volume (S := {z ∈ S | dist (toE z) (toE y) ≤ r})
+    (K := closedBall (toE y) (r + √d)) ?_
+  · have hV := unitBallVolume_pos d
+    rwa [volume_closedBall_eq _ (by positivity), ← ENNReal.ofReal_natCast,
+      ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
+  intro z hz x hx
+  obtain ⟨-, hz⟩ := mem_filter.1 hz
+  rw [mem_closedBall]
+  linarith [dist_triangle x (toE z) (toE y)]
 
 end AlmostAllBSG

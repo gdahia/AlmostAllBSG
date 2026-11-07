@@ -26,6 +26,9 @@ of `AlmostAllBSG.Shell`.
 * `AlmostAllBSG.volume_ball_eq`: the volume of a ball of radius `r` is `r ^ d * unitBallVolume d`.
 * `AlmostAllBSG.two_div_sqrt_pow_le_unitBallVolume`, `AlmostAllBSG.unitBallVolume_le`: the bounds
   `(2 / √d) ^ d ≤ unitBallVolume d ≤ 2 ^ d`.
+* `AlmostAllBSG.unitBallVolume_succ_le`, `AlmostAllBSG.unitBallVolume_le_two_pow_mul`: the bounds
+  `unitBallVolume (n + 1) ≤ 2 * unitBallVolume n` and
+  `unitBallVolume n ≤ 2 ^ n * unitBallVolume (n + 1)` for `2 ≤ n`.
 * `AlmostAllBSG.le_volume_slabAnnulus`, `AlmostAllBSG.volume_slabAnnulus_le`: bounds for the volume
   of a slab of an annulus, which is a product of an interval and an annulus of dimension `n`.
 * `AlmostAllBSG.exists_linearIsometryEquiv_apply_eq_single`: a linear isometry moves any vector to a
@@ -215,6 +218,55 @@ lemma volume_slabAnnulus_le (n : ℕ) {u h a b : ℝ} (hh : 0 ≤ h) (hb : 0 ≤
   rw [volume_slabAnnulus]
   grw [annulus_subset_closedBall n a hb, volume_closedBall_eq _ (Real.sqrt_nonneg _),
     ← ENNReal.ofReal_mul hh, mul_comm (√b ^ n), mul_assoc]
+
+/-- The unit ball of `EuclideanSpace ℝ (Fin (n + 1))` lies in a slab of height `2` of the annulus
+`0 ≤ ‖v‖ ^ 2 ≤ 1`. -/
+private lemma ball_subset_slabAnnulus (n : ℕ) :
+    ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ⊆ slabAnnulus n (-1) 2 0 1 := by
+  intro x hx
+  rw [mem_ball_zero_iff] at hx
+  have h₀ : |x 0| ≤ ‖x‖ := by simpa using PiLp.norm_apply_le x 0
+  obtain ⟨h₁, h₂⟩ := abs_le.1 (h₀.trans hx.le)
+  refine ⟨by linarith, by linarith, ?_, ?_⟩ <;>
+    nlinarith [sq_abs (x 0), abs_nonneg (x 0), norm_nonneg x]
+
+/-- `unitBallVolume (n + 1) ≤ 2 * unitBallVolume n`: the unit ball lies in the product of `[-1, 1]`
+and the unit ball of dimension `n`. -/
+lemma unitBallVolume_succ_le (n : ℕ) : unitBallVolume (n + 1) ≤ 2 * unitBallVolume n := by
+  have h := (measure_mono (μ := volume) (ball_subset_slabAnnulus n)).trans
+    (volume_slabAnnulus_le n zero_le_two zero_le_one)
+  rw [Real.sqrt_one, one_pow, mul_one] at h
+  exact ENNReal.toReal_le_of_le_ofReal (mul_pos two_pos (unitBallVolume_pos n)).le h
+
+/-- A slab of height `1` of the annulus `0 ≤ ‖v‖ ^ 2 ≤ 3 / 4`, centered at the origin, lies in the
+closed unit ball of `EuclideanSpace ℝ (Fin (n + 1))`. -/
+private lemma slabAnnulus_subset_closedBall (n : ℕ) :
+    slabAnnulus n (-(1 / 2)) 1 0 (3 / 4) ⊆ closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 := by
+  rintro x ⟨h₁, h₂, -, h₄⟩
+  rw [mem_closedBall_zero_iff, ← sq_le_one_iff₀ (norm_nonneg x)]
+  nlinarith
+
+/-- For `2 ≤ n`, `unitBallVolume n ≤ 2 ^ n * unitBallVolume (n + 1)`: the unit ball contains the
+product of `[-1 / 2, 1 / 2]` and the ball of radius `√3 / 2` of dimension `n`. -/
+lemma unitBallVolume_le_two_pow_mul {n : ℕ} (hn : 2 ≤ n) :
+    unitBallVolume n ≤ 2 ^ n * unitBallVolume (n + 1) := by
+  have h := (le_volume_slabAnnulus (u := -(1 / 2)) (a := 0) hn zero_le_one
+    (by norm_num : (0 : ℝ) ≤ 3 / 4)).trans (measure_mono (slabAnnulus_subset_closedBall n))
+  rw [volume_closedBall_eq _ zero_le_one] at h
+  simp only [one_pow, one_mul, sub_zero, min_self] at h
+  rw [ENNReal.ofReal_le_ofReal_iff (unitBallVolume_pos _).le] at h
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have hs : (1 / 2 : ℝ) ≤ √(3 / 4) := Real.le_sqrt_of_sq_le (by norm_num)
+  have hV := unitBallVolume_pos (m + 2)
+  have hsq : √(3 / 4 : ℝ) ^ m * (3 / 4) = √(3 / 4) ^ (m + 2) := by
+    rw [pow_add, Real.sq_sqrt (by norm_num)]
+  rw [Nat.add_sub_cancel, mul_assoc, hsq] at h
+  calc unitBallVolume (m + 2) = 2 ^ (m + 2) * (unitBallVolume (m + 2) * (1 / 2) ^ (m + 2)) := by
+        rw [one_div_pow]
+        field_simp
+    _ ≤ 2 ^ (m + 2) * unitBallVolume (m + 2 + 1) := by
+        grw [hs]
+        gcongr
 
 /-- A linear isometry of `EuclideanSpace ℝ (Fin (n + 1))` moves `y` to `‖y‖` times the first basis
 vector. -/

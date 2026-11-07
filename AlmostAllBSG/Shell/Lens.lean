@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import AlmostAllBSG.EuclideanSpace.Volume
 public import AlmostAllBSG.Shell.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 

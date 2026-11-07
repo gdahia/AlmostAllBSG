@@ -11,9 +11,10 @@ project:
     and B' ⊆ B with at least (1 - ε)N elements each and |A' + B'| at most the size of the
     restricted sumset plus εN, where δ is given in terms of Mathlib's triangle removal bound. In
     F_p^n, Theorem 1.1 is proved with δ = (ε/K)^(C_p(66 + log₂ p) + 5), where C_p is the exponent
-    of the arithmetic removal lemma of Fox and Lovász. Theorem 1.4 is proved in Z: there is an
-    absolute c > 0 such that every δ that works in Theorem 1.1 in Z for K > 2 and ε > 0 satisfies
-    δ ≤ exp(-c log² D / log² log D), where D = min(K - 2, 1)/ε is large.
+    of the arithmetic removal lemma of Fox and Lovász. Theorem 1.4 is proved in Z in a stronger
+    form than in the paper: there is an absolute c > 0 such that every δ that works in Theorem 1.1
+    in Z for K > 2 and ε > 0 satisfies δ ≤ exp(-c log² D), where D = min(K - 2, 1)/ε is large.
+    The paper proves δ ≤ exp(-c log² D / log² log D).
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -36,12 +37,26 @@ sources:
       Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, on restricted sumsets
       with |A +_Γ B| ≤ (3 - ε)N - 4, is out of scope. Theorem 1.1 in an
       abelian group is proved from the triangle removal lemma and a cleanup lemma, rather than
-      through Freiman models. The counterexample behind Theorem 1.4 uses the lattice points of a
-      thin spherical shell in Z^d, with its caps in the direction of the first coordinate cut off,
-      in place of a discretized continuous shell, and maps them to Z by reading their coordinates
-      as digits in base 10M.
+      through Freiman models. Theorem 1.4 is proved in the stronger form of the next source.
     license: "unknown"
     author_endorsement: "not-contacted"
+  - title: "A Behrend-type bound for the almost-all Balog–Szemerédi–Gowers theorem in Z"
+    authors:
+      - "Claude Opus 5.5"
+    type: "original-proof"
+    location: "notes/behrend-shape.tex in this repository"
+    relationship: "formalizes"
+    note: >-
+      Written by the agent at the request of the maintainer. It modifies the counterexample of
+      Section 5 of Shao: the lattice points of a thin spherical shell in Z^d, with two opposite
+      caps cut off, are mapped to Z by a linear form z ↦ c · z with ‖c‖ ≤ 2^(O(d)) M^(d-1) that
+      is injective on the lattice points of the ball of radius 2M, found by an averaging argument,
+      in place of the digit map in base 10M. The image then has density 2^(-O(d)) in its convex
+      hull, rather than d^(-O(d)), which removes the factor log log D from the bound. The caps
+      are cut off in the direction of c. The formalization follows this argument with different
+      numerical constants.
+    license: "Apache-2.0"
+    author_endorsement: "n/a"
   - title: "A combinatorial proof of the removal lemma for groups"
     authors:
       - "Daniel Král"
@@ -119,7 +134,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Six instructions in turn. The first asked the agent to copy the relevant results from the
+        Nine instructions in turn. The first asked the agent to copy the relevant results from the
         LargeSumsetsFromSmallSubsets repository, to complete them into a full formalization of
         Shao's paper, to leave the arithmetic removal lemma in vector spaces to a separate project
         that would be imported later, and to follow the Palomar submission standards. The second
@@ -130,6 +145,10 @@ automation:
         Theorem 1.1 with the modulus delta, Theorem 1.1 in F_p^n and Theorem 1.4, with the
         hypothesis of Theorem 1.4 written out. The sixth asked the agent to take the removal lemma
         from its public GitHub repository instead of a local checkout, under the same standards.
+        The seventh asked whether the construction could improve the bound of Theorem 1.4 to the
+        shape of Behrend's bound, the eighth for a self-contained LaTeX proof of such a bound
+        without changes to the code, and the ninth for a new branch with the Lean proof updated
+        to the new bound, after a check of the TauCeti library for results that would help.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
@@ -139,7 +158,12 @@ automation:
     parallel on separate files to restyle the library proofs and docstrings. It then replaced the
     path dependency on ArithmeticTriangleRemovalInVectorSpaces by a git dependency on its public
     GitHub repository, with the commit pinned in lake-manifest.json, and updated the README and
-    this file. Every proof is checked by Lean.
+    this file. For the stronger Theorem 1.4, the agent wrote the argument in
+    notes/behrend-shape.tex, which replaces the digit map by a linear form with a dense image. It
+    found nothing in TauCeti that fits the shells, which turn with M, so the project does not
+    depend on it. It adapted the shell estimates to caps cut off in an arbitrary direction and ran
+    subagents in parallel on separate files for the linear form, the counterexample and the choice
+    of parameters, then reviewed and assembled their work. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -157,18 +181,16 @@ fidelity:
     whose doubling is bounded by the Plünnecke–Ruzsa inequality, where the paper takes
     X = A₀ ∪ B₀ ∪ C₀ and bounds |X + X| by the Ruzsa triangle inequality. Theorem 1.1 in F_p^n
     follows the paper, through a linear Freiman model in some F_p^m (Proposition 2.2) and the
-    removal lemma of Fox and Lovász (Theorem 2.4). The counterexample behind Theorem 1.4 uses the
-    lattice points of a thin spherical shell in Z^d, with its caps in the direction of the first
-    coordinate cut off, where the paper takes the points a of Z^d whose cube a/M + [0, 1/M]^d lies
-    in the continuous shell with the corners max |x_i| > 1 - d^(-10) cut off; as in the paper, it
-    maps them to Z by reading their coordinates as digits in base 10M. Theorem 1.1 in an abelian
-    group uses the explicit modulus delta K ε of the Lean code, defined through Mathlib's triangle
-    removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper asserts that some δ > 0 exists
-    for all K ≥ 1 and 0 < ε < 1/2. Theorem 1.1 in F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for
-    0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
-    C_p = 1 + 1/c_p is the exponent of Fox and Lovász. Theorem 1.4 assumes that the conclusion of
-    Theorem 1.1 holds in Z with the constants K, ε and δ, for K > 2, ε > 0 and
-    D = min(K - 2, 1)/ε at least an unspecified D₀, and gives an unspecified absolute c > 0.
+    removal lemma of Fox and Lovász (Theorem 2.4). Theorem 1.1 in an abelian group uses the
+    explicit modulus delta K ε of the Lean code, defined through Mathlib's triangle removal bound,
+    and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper asserts that some δ > 0 exists for all K ≥ 1
+    and 0 < ε < 1/2. Theorem 1.1 in F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2,
+    in place of (ε/K)^(O_p(1)), where C_p = 1 + 1/c_p is the exponent of Fox and Lovász. Theorem
+    1.4 has the stronger conclusion δ ≤ exp(-c log² D) in place of
+    δ ≤ exp(-c log² D / log² log D); it is proved by the argument of notes/behrend-shape.tex
+    rather than by the counterexample of the paper. It assumes that the conclusion of Theorem 1.1
+    holds in Z with the constants K, ε and δ, for K > 2, ε > 0 and D = min(K - 2, 1)/ε at least
+    an unspecified D₀, and gives an unspecified absolute c > 0.
 
 review:
   status: "unchecked"
@@ -188,7 +210,7 @@ alignment:
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"
       note: "Proved as AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow in AlmostAllBSG.VectorSpace."
-    - source: "Shao, Theorem 1.4"
+    - source: "Shao, Theorem 1.4, with the stronger bound δ ≤ exp(-c log² D)"
       lean: "AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add'"
       module: "AlmostAllBSGPalomar.Challenge"
       status: "proved"

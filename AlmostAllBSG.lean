@@ -5,8 +5,8 @@ public import AlmostAllBSG.ArithmeticRemoval
 public import AlmostAllBSG.ArithmeticRemoval.TripartiteGraph
 public import AlmostAllBSG.Cleanup
 public import AlmostAllBSG.Counterexample
-public import AlmostAllBSG.Digits
 public import AlmostAllBSG.EuclideanSpace.LatticePoint
+public import AlmostAllBSG.EuclideanSpace.LinearForm
 public import AlmostAllBSG.EuclideanSpace.Volume
 public import AlmostAllBSG.FreimanModel
 public import AlmostAllBSG.NonPolynomial

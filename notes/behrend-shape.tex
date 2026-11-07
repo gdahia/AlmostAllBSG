@@ -1,0 +1,756 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Gsum}{\mathbin{+_{\Gamma}}}
+
+\title[Behrend-type bounds for almost-all BSG]{A Behrend-type bound for the almost-all
+Balog--Szemer\'edi--Gowers theorem in $\Z$}
+\date{}
+
+
+\begin{document}
+
+\begin{abstract}
+  Shao proved that the modulus $\delta$ in his almost-all version of the
+  Balog--Szemer\'edi--Gowers theorem cannot be polynomial in $\varepsilon$ and $K-2$ when the
+  ambient group is $\Z$. More precisely, he showed that
+  $\delta \le \exp(-c \log^2 D / (\log\log D)^2)$ with $D = \min(K-2,1)/\varepsilon$. We
+  improve this to the Behrend shape $\delta \le \exp(-c \log^2 D)$. The counterexample is
+  Shao's: the lattice points of a thin spherical shell, mapped to $\Z$ and padded with an
+  interval. The new ingredient is the map to $\Z$. Reading coordinates as digits places the
+  image of a ball in an interval about $d^{d/2}$ times longer than the image itself, and the
+  padding turns this sparsity directly into a factor $d^{-d/2}$ in $\varepsilon$. A linear
+  form chosen by an averaging argument is injective on the ball and has an image whose
+  density in its convex hull is only exponentially small in $d$. With the counting done by
+  volumes of balls rather than of cubes, every loss in $\varepsilon$ becomes $e^{O(d)}$ while
+  $\delta$ stays $2^{-\Omega(d^2)}$. The proof below is self-contained.
+\end{abstract}
+
+\maketitle
+
+\section{Statement}
+
+For finite sets $A, B$ in an abelian group and $\Gamma \subseteq A \times B$, the
+\emph{restricted sumset} is $A \Gsum B = \{a + b : (a, b) \in \Gamma\}$. We write $\abs{X}$ for
+the size of a finite set, $X + Y = \{x + y : x \in X, y \in Y\}$ and $2 \cdot X = \{2x : x \in X\}$.
+
+\begin{definition}
+  Let $K \ge 1$ and $\varepsilon, \delta > 0$. We say that $\delta$ is \emph{admissible for
+  $(K, \varepsilon)$ in $\Z$} if the following holds. For all finite $A, B \subseteq \Z$ with
+  $\abs{A} = \abs{B} = n$ and every $\Gamma \subseteq A \times B$ with
+  $\abs{\Gamma} \ge (1 - \delta) n^2$ and $\abs{A \Gsum B} \le K n$, there are $A' \subseteq A$
+  and $B' \subseteq B$ with $\abs{A'}, \abs{B'} \ge (1 - \varepsilon) n$ and
+  \[
+    \abs{A' + B'} \le \abs{A \Gsum B} + \varepsilon n.
+  \]
+\end{definition}
+
+Shao's Theorem~1.1 states that for every $K \ge 1$ and $0 < \varepsilon < 1/2$ some
+$\delta > 0$ is admissible. His Theorem~1.4 states that if $K > 2$ and $\delta$ is admissible
+for $(K, \varepsilon)$, then $\delta \le \exp(-c \log^2 D / (\log \log D)^2)$, where
+$D = \min(K - 2, 1)/\varepsilon$ is large. We prove the following.
+
+\begin{theorem}\label{thm:main}
+  There is $D_0$ such that the following holds. Let $K > 2$, $\varepsilon > 0$ and
+  $\delta > 0$, let $D = \min(K-2, 1)/\varepsilon \ge D_0$, and let $\delta$ be admissible for
+  $(K, \varepsilon)$ in $\Z$. Then
+  \[
+    \delta \le \exp\bigl(-10^{-3} \log^2 D\bigr).
+  \]
+\end{theorem}
+
+The shape $\exp(-c\log^2 D)$ matches the Behrend-type lower bounds for the arithmetic removal
+lemma in $\Z$, from which the upper bounds for $\delta$ in $\Z$ come.
+
+\subsection*{Strategy}
+Theorem~\ref{thm:main} follows from one counterexample for each large dimension $d$
+(Proposition~\ref{prop:counterexample}): with $K = 2 + \nu$, the parameters
+$\varepsilon_d = \nu\, 2^{-36 d}$ and $\delta_d = 2^{-d^2}$ do not satisfy the conclusion. The
+counterexample is built in four steps.
+\begin{enumerate}
+  \item Take the lattice points $S$ of a thin shell $(1 - \eta) M \le \norm{x} \le M$ in
+    $\Z^d$, with $\eta = 2^{-4d}$. A three-term progression in $S$ has length at most
+    $\sqrt{8\eta}\, M$, so $S$ has few of them (Lemma~\ref{lem:progressions}). Removing a
+    small proportion of $S$ removes few sums from $S + S$ (Proposition~\ref{prop:robust}).
+  \item Choose a linear form $\varphi(z) = c \cdot z$ that is injective on the lattice points
+    of the ball of radius $2M$, with $\norm{c} \le 8^{d+1} d\, V_d M^{d-1}$
+    (Lemma~\ref{lem:freiman}). This is the new step.
+  \item Cut off the two caps of $S$ in the direction $u = c/\norm{c}$, leaving a flat face at
+    each end. The image $B_0 = \varphi(T)$ of the trimmed shell $T$ has many elements near
+    its least element, and it is dense in its convex hull up to a factor $\eta\, 8^{-d-2}$
+    (Section~\ref{sec:trimmed}).
+  \item Pad $B_0$ with a long interval to bring the doubling down to $2 + \nu$
+    (Proposition~\ref{prop:padding}). Remove from $\Gamma$ the pairs of $B_0 \times B_0$
+    whose sum lies in $2 \cdot B_0$.
+\end{enumerate}
+Every quantity the padding needs is then $e^{-O(d)}$ or a fixed power of $\eta$, while the
+proportion of removed pairs is about $\eta^{d/2} = 2^{-2d^2}$.
+Section~\ref{sec:remarks} explains why the digit map of Shao cannot give this.
+
+\subsection*{Notation}
+$\norm{\cdot}$ is the Euclidean norm, $B(x, r)$ the closed ball and $V_n$ the volume of the unit
+ball of $\R^n$. Logarithms are natural, and $\log_2$ is the logarithm to base $2$. For
+$R \subseteq \R^d$ and $t \ge 0$ we write
+\[
+  R^{\oplus t} = R + B(0, t), \qquad R^{\ominus t} = \{x \in \R^d : B(x, t) \subseteq R\}.
+\]
+Throughout, $r_d = \sqrt d / 2$, which is the largest distance from a point of the cube
+$z + [-\tfrac12, \tfrac12)^d$ to $z$.
+
+\section{Lattice points and volumes}
+
+\begin{lemma}\label{lem:lattice}
+  For every bounded measurable $R \subseteq \R^d$,
+  \[
+    \vol\bigl(R^{\ominus r_d}\bigr) \le \abs{R \cap \Z^d} \le \vol\bigl(R^{\oplus r_d}\bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  The cubes $Q_z = z + [-\tfrac12, \tfrac12)^d$, $z \in \Z^d$, tile $\R^d$, have volume $1$, and
+  satisfy $Q_z \subseteq B(z, r_d)$. If $z \in R$ then $Q_z \subseteq R^{\oplus r_d}$, and the
+  cubes are disjoint, which gives the upper bound. If $x \in R^{\ominus r_d}$ and $z$ is the
+  lattice point with $x \in Q_z$, then $z \in B(x, r_d) \subseteq R$. So $R^{\ominus r_d}$ is
+  covered by the cubes $Q_z$ with $z \in R \cap \Z^d$, which gives the lower bound.
+\end{proof}
+
+\begin{lemma}\label{lem:uniform}
+  Let $R \subseteq \R^d$ be compact with $\vol(\partial R) = 0$, and let $\gamma > 0$. Then
+  there is $M_0$ such that for all real $M \ge M_0$ and all orthogonal maps $Q$ of $\R^d$,
+  \[
+    \Bigl\lvert \abs{MQ(R) \cap \Z^d} - \vol(R) M^d \Bigr\rvert \le \gamma M^d.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Since $Q$ is an isometry, $(MQ(R))^{\oplus t} = MQ(R^{\oplus t/M})$ and
+  $(MQ(R))^{\ominus t} = MQ(R^{\ominus t/M})$. Their volumes are $M^d \vol(R^{\oplus t/M})$ and
+  $M^d \vol(R^{\ominus t/M})$, independent of $Q$. As $t \downarrow 0$ the compact sets
+  $R^{\oplus t}$ decrease to $R$, and the sets $R^{\ominus t}$ increase to a set containing the
+  interior of $R$. Since $\vol(\partial R) = 0$, both volumes tend to $\vol(R)$. Now apply
+  Lemma~\ref{lem:lattice}.
+\end{proof}
+
+Every region to which we apply Lemma~\ref{lem:uniform} is cut out by finitely many conditions
+$\norm{x} \lessgtr a$ and $x_1 \lessgtr b$. Its boundary lies in finitely many spheres and
+hyperplanes, so it is null.
+
+\begin{lemma}\label{lem:facts}
+  \begin{enumerate}
+    \item[(a)] For $d \ge 7$, $V_d \le V_{d-1} \le \sqrt d\, V_d$.
+    \item[(b)] For $d \ge 2$ and $\rho > 0$,
+      $\int_{B(0, \rho)} \norm{x}^{-1}\, dx = \frac{d}{d-1} V_d \rho^{d-1}$.
+    \item[(c)] For $0 \le q \le p$ and $n \ge 2$, $p^{n/2} - q^{n/2} \ge p^{(n-2)/2} (p - q)$.
+    \item[(d)] For $0 \le \alpha \le \beta$ and $n \ge 1$, the set
+      $\{w \in \R^n : \alpha \le \norm{w}^2 \le \beta\}$ has volume
+      $V_n (\beta^{n/2} - \alpha^{n/2})$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (a) We have $V_d / V_{d-1} = \sqrt\pi\, \Gamma(\frac{d+1}{2}) / \Gamma(\frac d2 + 1)$.
+  Gautschi's inequality $x^{1/2} < \Gamma(x+1)/\Gamma(x + \frac12) < (x+1)^{1/2}$ with
+  $x = d/2$ gives
+  $\sqrt{\pi/(d/2 + 1)} < V_d / V_{d-1} < \sqrt{2\pi/d}$. The upper bound is at most $1$ for
+  $d \ge 7$, and the lower bound is at least $1/\sqrt d$.
+  (b) In polar coordinates, with $d V_d$ the area of the unit sphere, the integral is
+  $d V_d \int_0^\rho r^{d-2}\, dr$.
+  (c) This is equivalent to $q\, p^{(n-2)/2} \ge q \cdot q^{(n-2)/2}$.
+  (d) The set is the difference of two balls.
+\end{proof}
+
+\section{A linear Freiman isomorphism with a dense image}
+
+\begin{lemma}\label{lem:freiman}
+  Let $d \ge 3$. For all sufficiently large $M$ there is $c \in \Z^d$ with
+  \[
+    c \cdot w \ne 0 \quad \text{for every } w \in \Z^d \text{ with } 0 < \norm{w} \le 4M,
+    \qquad \text{and} \qquad \norm{c} \le 8^{d+1} d\, V_d M^{d-1}.
+  \]
+  In particular, $z \mapsto c \cdot z$ is injective on $\Z^d \cap B(0, 2M)$.
+\end{lemma}
+
+\begin{proof}
+  Put $R = 4M$ and let $X$ be a positive integer, chosen below. We count the
+  $c \in \{1, \dots, X\}^d$ for which $c \cdot w = 0$ for some $w$ with
+  $0 < \norm{w} \le R$. If $c \cdot w = 0$, then also $c \cdot w' = 0$ for the primitive
+  vector $w' = w / \gcd(w_1, \dots, w_d)$, and $\norm{w'} \le R$. So it suffices to consider
+  primitive $w$.
+
+  \emph{Step 1: one primitive vector.} Let $w$ be primitive and pick $i$ with
+  $\abs{w_i} = \norm{w}_\infty =: m$. Assume $m \le X/d$. We claim that
+  \begin{equation}\label{eq:one-vector}
+    \abs{\{c \in [1, X]^d \cap \Z^d : c \cdot w = 0\}} \le \frac{e X^{d-1}}{m}.
+  \end{equation}
+  Fix the coordinates $(c_j)_{j \ne i}$. At most one $c_i$ solves $c \cdot w = 0$, and one
+  exists only if $m$ divides $\sum_{j \ne i} c_j w_j$. If $m = 1$, this already gives at most
+  $X^{d-1}$ solutions. Let $m \ge 2$. The map
+  $\psi : (\Z/m\Z)^{d-1} \to \Z/m\Z$, $(x_j) \mapsto \sum_{j \ne i} x_j w_j$, is a group
+  homomorphism. Its image is generated by $\gcd(m, w_j : j \ne i) = \gcd(w_1, \dots, w_d) = 1$,
+  since $w_i = \pm m$. So $\psi$ is onto, and its kernel has $m^{d-2}$ elements. The box
+  $[1, X]^{d-1}$ is covered by $\lceil X/m \rceil^{d-1}$ translates of $[1, m]^{d-1}$, each of
+  which is a complete system of residues modulo $m$. Hence the number of admissible
+  $(c_j)_{j \ne i}$ is at most
+  \[
+    \Bigl\lceil \frac{X}{m} \Bigr\rceil^{d-1} m^{d-2}
+    \le \frac{(X + m)^{d-1}}{m}
+    \le \frac{X^{d-1}}{m} \Bigl(1 + \frac1d\Bigr)^{d-1}
+    \le \frac{e X^{d-1}}{m}.
+  \]
+
+  \emph{Step 2: the sum over the ball.} We claim that for $R \ge d^2$,
+  \begin{equation}\label{eq:sum-inverse}
+    \Sigma := \sum_{w \in \Z^d,\ 0 < \norm{w} \le R} \frac{1}{\norm{w}}
+    \le 4 V_d (2R)^{d-1}.
+  \end{equation}
+  Let $\norm{w} \ge \sqrt d$ and $x \in Q_w$. Then $\norm{x} \le \norm{w} + r_d \le \frac32
+  \norm{w}$ and $Q_w \subseteq B(0, R + r_d) \subseteq B(0, 2R)$. Since the cubes are
+  disjoint, Lemma~\ref{lem:facts}(b) gives
+  \[
+    \sum_{\sqrt d \le \norm{w} \le R} \frac{1}{\norm{w}}
+    \le \frac32 \int_{B(0, 2R)} \frac{dx}{\norm{x}}
+    = \frac32 \cdot \frac{d}{d-1} V_d (2R)^{d-1} \le \frac94 V_d (2R)^{d-1}.
+  \]
+  Every remaining term is at most $1$. By Lemma~\ref{lem:lattice} there are at most
+  $V_d(\sqrt d + r_d)^d = V_d (\frac32 \sqrt d)^d$ of them, and
+  $(\frac32 \sqrt d)^d \le (2d^2)^{d-1} \le (2R)^{d-1}$ for $d \ge 3$. This proves
+  \eqref{eq:sum-inverse}.
+
+  \emph{Step 3: choice of $X$.} Let $X = \lceil 4 e \sqrt d\, V_d (2R)^{d-1} \rceil + 1$.
+  For $M$ large, $X \ge dR$ and $X \le 5 e \sqrt d\, V_d (2R)^{d-1}$. Every primitive $w$ with
+  $\norm{w} \le R$ has $\norm{w}_\infty \le R \le X/d$ and
+  $1/\norm{w}_\infty \le \sqrt d / \norm{w}$. By \eqref{eq:one-vector} and
+  \eqref{eq:sum-inverse}, the number of bad $c$ is at most
+  \[
+    e X^{d-1} \sqrt d\, \Sigma \le 4 e \sqrt d\, V_d (2R)^{d-1} X^{d-1} < X^d.
+  \]
+  So some $c \in [1, X]^d$ is good, and
+  $\norm{c} \le \sqrt d\, X \le 5e\, d\, V_d\, 8^{d-1} M^{d-1} \le 8^{d+1} d\, V_d M^{d-1}$.
+
+  Finally, if $z \ne z'$ are lattice points of $B(0, 2M)$, then
+  $0 < \norm{z - z'} \le 4M$, so $c \cdot z \ne c \cdot z'$.
+\end{proof}
+
+\begin{remark}
+  Lemma~\ref{lem:freiman} is a Minkowski--Hlawka-type statement. The kernel of
+  $z \mapsto c \cdot z$ is a lattice in a hyperplane, with covolume $\norm{c}$ and minimum
+  greater than $4M$. A packing argument therefore forces
+  $\norm{c} \gtrsim V_{d-1} (2M)^{d-1} / \Delta$, where $\Delta \le 1$ is the packing density
+  of the kernel. The lemma says that $\Delta = 2^{-O(d)}$ is achievable. The digit map
+  $z \mapsto \sum_i z_i (10M)^{i}$ corresponds to a kernel with packing density $d^{-\Theta(d)}$.
+\end{remark}
+
+\section{The thin shell}
+
+Fix $d \ge 7$ and $0 < \eta \le 1/d$. Let
+\[
+  S = \{z \in \Z^d : (1 - \eta) M \le \norm{z} \le M\},
+  \qquad
+  r(y) = \abs{\{x \in S : y - x \in S\}} \quad (y \in \Z^d).
+\]
+In this section ``$M$ large'' means $M \ge M_0(d, \eta)$.
+
+\begin{lemma}\label{lem:size}
+  For $M$ large, $\frac25 d\eta\, V_d M^d \le \abs{S} \le \frac{11}{10} d\eta\, V_d M^d$.
+\end{lemma}
+
+\begin{proof}
+  $S = \Z^d \cap M S_1$ with $S_1 = \{1 - \eta \le \norm{x} \le 1\}$ and
+  $\vol(S_1) = V_d(1 - (1-\eta)^d)$. By the Bonferroni inequalities,
+  $1 - d\eta \le (1 - \eta)^d \le 1 - d\eta + \binom d2 \eta^2$. Since $d\eta \le 1$, this gives
+  $\frac12 d\eta \le 1 - (1-\eta)^d \le d\eta$. Apply Lemma~\ref{lem:uniform} with
+  $\gamma = d\eta V_d / 20$.
+\end{proof}
+
+\begin{lemma}\label{lem:progressions}
+  If $x, y, z \in S$ and $x + z = 2y$, then $\norm{x - z} \le \sqrt{8\eta}\, M$. Consequently,
+  for $M$ large and every $T \subseteq S$,
+  \[
+    \abs{\{(x, z) \in T \times T : x + z \in 2 \cdot T\}}
+    \le \tfrac{11}{10} \abs{T}\, V_d (8\eta)^{d/2} M^d.
+  \]
+\end{lemma}
+
+\begin{proof}
+  By the parallelogram law,
+  $\norm{x - z}^2 = 2\norm{x}^2 + 2\norm{z}^2 - 4\norm{y}^2 \le 4M^2 - 4(1-\eta)^2 M^2 \le
+  8\eta M^2$. So for each $x \in T$, every admissible $z$ lies in
+  $\Z^d \cap B(x, \sqrt{8\eta} M)$. By Lemma~\ref{lem:lattice} this set has at most
+  $V_d(\sqrt{8\eta}M + r_d)^d \le \frac{11}{10} V_d (8\eta)^{d/2} M^d$ points for $M$ large.
+\end{proof}
+
+The rest of this section proves that $S + S$ is robust: removing a small proportion of $S$
+removes few sums. This is Shao's Proposition~4.2, with all losses exponential in $d$.
+
+\begin{lemma}\label{lem:half}
+  Let $T' \subseteq S$ and $y \in (S + S) \setminus (T' + T')$. Then
+  $r(y) \le 2 \abs{\{x \in S \setminus T' : y - x \in S\}}$.
+\end{lemma}
+
+\begin{proof}
+  Let $x \in S$ with $y - x \in S$. If $x \notin T'$, then $x$ lies in the set on the right.
+  Otherwise $y - x \notin T'$, since $y \notin T' + T'$. Then $x' = y - x$ lies in that set,
+  because $y - x' = x \in S$. The map $x \mapsto y - x$ is injective, so each element of the
+  set on the right is counted at most twice.
+\end{proof}
+
+\begin{lemma}\label{lem:localization}
+  Let $s \ge 0$, $x, y - x \in S$ and $\norm{y} \ge 2M - 2s$. Then
+  $\norm{y - 2x}^2 \le 8Ms$.
+\end{lemma}
+
+\begin{proof}
+  By the parallelogram law,
+  $\norm{y - 2x}^2 = 2\norm{x}^2 + 2\norm{y - x}^2 - \norm{y}^2 \le 4M^2 - \norm{y}^2$. If
+  $s \le M$, then $\norm{y}^2 \ge 4M^2 - 8Ms$. If $s > M$, then $4M^2 < 8Ms$.
+\end{proof}
+
+\begin{lemma}[the lens]\label{lem:lens}
+  Let $\eta M \ge 2\sqrt d$, $s \ge 2\sqrt d$, and $y \in \Z^d$ with $\norm{y} \le 2M - s$. Put
+  $s' = s - \sqrt d$ and $\tau = \min(\eta M / 20,\, s'/40)$. Then
+  \[
+    r(y) \ge \ell(s) := 2\tau\, V_{d-1} \Bigl(\frac{s' M}{8}\Bigr)^{(d-3)/2}
+    \min\Bigl(\frac{\eta M^2}{4}, \frac{s' M}{8}\Bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  Let $a = (1 - \eta)M + r_d$ and $b = M - r_d$. Then $b - a = \eta M - \sqrt d \ge \eta M/2$,
+  $a + b = (2 - \eta)M \ge M$ and $b \ge M/2$. Hence $b^2 - a^2 \ge \eta M^2 / 2$. Let
+  \[
+    L = \{x \in \R^d : a \le \norm{x} \le b,\ a \le \norm{y - x} \le b\}.
+  \]
+  If $x \in L$ and $\norm{x' - x} \le r_d$, then $(1 - \eta)M \le \norm{x'} \le M$ and
+  $(1 - \eta)M \le \norm{y - x'} \le M$. So $L$ lies in the inner parallel set at distance
+  $r_d$ of the set of $x \in \R^d$ with $\norm x, \norm{y - x} \in [(1-\eta)M, M]$, and by
+  Lemma~\ref{lem:lattice}, $r(y) \ge \vol(L)$.
+
+  Let $Y = \norm{y}$, so $Y \le 2b - s'$. Choose orthonormal coordinates whose first vector is
+  $y / Y$ (any vector if $y = 0$), and write $x = (Y/2 + t) e_1 + w$ with $w \perp e_1$. Then
+  \[
+    \norm{x}^2 = \tfrac{Y^2}{4} + Yt + t^2 + \norm{w}^2,
+    \qquad
+    \norm{y - x}^2 = \tfrac{Y^2}{4} - Yt + t^2 + \norm{w}^2.
+  \]
+  Put $\alpha = a^2 - Y^2/4 + Y\tau$ and $\beta = b^2 - Y^2/4 - Y\tau - \tau^2$. If
+  $\abs t \le \tau$ and $\alpha \le \norm{w}^2 \le \beta$, then both squared norms lie in
+  $[a^2, b^2]$, so $x \in L$. Since $\tau \le M$ and $Y \le 2M$, we have
+  $Y\tau + \tau^2 \le 3M\tau$. Hence
+  \[
+    \beta - \alpha = b^2 - a^2 - 2Y\tau - \tau^2 \ge \tfrac{\eta M^2}{2} - 5M\tau
+    \ge \tfrac{\eta M^2}{4},
+  \]
+  using $\tau \le \eta M / 20$. Moreover
+  $b^2 - Y^2/4 = (b - Y/2)(b + Y/2) \ge \frac{s'}{2} \cdot \frac M2$, and
+  $3M\tau \le 3Ms'/40 < s'M/8$. So $\beta \ge s'M/8$. By Lemma~\ref{lem:facts}(d) and (c) with
+  $n = d - 1$ and $q = \max(\alpha, 0)$,
+  \[
+    \vol_{d-1}\{w : \alpha \le \norm{w}^2 \le \beta\}
+    \ge V_{d-1}\, \beta^{(d-3)/2} \min(\beta - \alpha, \beta)
+    \ge V_{d-1} \Bigl(\frac{s'M}{8}\Bigr)^{(d-3)/2}
+      \min\Bigl(\frac{\eta M^2}{4}, \frac{s'M}{8}\Bigr).
+  \]
+  Integrating over $t \in [-\tau, \tau]$ gives $\vol(L) \ge \ell(s)$.
+\end{proof}
+
+\begin{proposition}[robust sumset]\label{prop:robust}
+  Let $s_0 = 2^{-d-6}\eta M$, $k_0 = d + 7 + \lceil \log_2(1/\eta) \rceil$ and
+  $\varepsilon_0 = 2^{-5d-13}\eta^2 / k_0$. For $M$ large, every $T' \subseteq S$ with
+  $\abs{S \setminus T'} \le \varepsilon_0 \abs S$ satisfies
+  \[
+    \abs{(S + S) \setminus (T' + T')} \le \abs S / 16.
+  \]
+\end{proposition}
+
+\begin{proof}
+  Let $\mathcal Y = (S + S) \setminus (T' + T')$. Every $y \in \mathcal Y$ has
+  $\norm y \le 2M$.
+
+  \emph{Sums near the outer sphere.} By Lemma~\ref{lem:lattice}, the number of $y \in \Z^d$
+  with $2M - s_0 < \norm y \le 2M$ is at most
+  \[
+    V_d\bigl[(2M + r_d)^d - (2M - s_0 - r_d)^d\bigr]
+    \le d V_d (2M + r_d)^{d-1}(s_0 + \sqrt d)
+    \le \tfrac54 d V_d (2M)^{d-1} s_0 = \tfrac{5}{512} d\eta V_d M^d
+  \]
+  for $M$ large. This is at most $\abs S / 32$ by Lemma~\ref{lem:size}.
+
+  \emph{Dyadic scales.} Let $s_k = 2^k s_0$ for $0 \le k < k_0$. Since
+  $2^{k_0 - 1} s_0 \ge M$, every $y \in \mathcal Y$ with $\norm y \le 2M - s_0$ lies in some
+  \[
+    \mathcal Y_k = \{y \in \mathcal Y : 2M - 2s_k \le \norm y \le 2M - s_k\}.
+  \]
+  Indeed, take $k$ minimal with $2M - 2s_k \le \norm y$. Fix $k$ with $\mathcal Y_k$ nonempty
+  and write $s = s_k$, so $s_0 \le s \le 2M$. By Lemmas~\ref{lem:half}
+  and~\ref{lem:localization}, and then Lemma~\ref{lem:lattice} (for $M$ large,
+  $\sqrt{8Ms} \ge r_d$),
+  \[
+    \sum_{y \in \mathcal Y_k} r(y)
+    \le 2 \sum_{x \in S \setminus T'} \abs{\{y \in \Z^d : \norm{y - 2x} \le \sqrt{8Ms}\}}
+    \le 2 \varepsilon_0 \abs S\, V_d \bigl(2\sqrt{8Ms}\bigr)^d.
+  \]
+  For $M$ large, $s \ge s_0 \ge 2\sqrt d$ and $\eta M \ge 2\sqrt d$. So
+  Lemma~\ref{lem:lens} gives $r(y) \ge \ell(s)$ on $\mathcal Y_k$. We claim that
+  \begin{equation}\label{eq:ratio}
+    V_d\bigl(2\sqrt{8Ms}\bigr)^d \le 2^{5d+7}\eta^{-2}\, \ell(s).
+  \end{equation}
+  Write $\sigma = s / M \in [2^{-d-6}\eta, 2]$. For $M$ large, $s' \ge s/2$, so
+  \[
+    \tau \ge \frac{\min(\eta, \sigma) M}{80}, \quad
+    \min\Bigl(\frac{\eta M^2}{4}, \frac{s'M}{8}\Bigr) \ge \frac{\min(\eta, \sigma) M^2}{16}, \quad
+    \Bigl(\frac{s'M}{8}\Bigr)^{(d-3)/2} \ge \Bigl(\frac{\sigma}{16}\Bigr)^{(d-3)/2} M^{d-3}.
+  \]
+  Hence
+  \[
+    \frac{V_d (2\sqrt{8Ms})^d}{\ell(s)}
+    \le \frac{V_d}{V_{d-1}} \cdot 640 \cdot 2^{5d/2} \cdot 16^{(d-3)/2} \cdot
+      \frac{\sigma^{3/2}}{\min(\eta, \sigma)^2}
+    \le 640 \cdot 2^{9d/2 - 6} \cdot \frac{\sigma^{3/2}}{\min(\eta, \sigma)^2},
+  \]
+  using Lemma~\ref{lem:facts}(a). If $\sigma \ge \eta$, the last factor is at most
+  $2^{3/2}\eta^{-2}$. If $\sigma < \eta$, it is
+  $\sigma^{-1/2} \le 2^{(d+6)/2}\eta^{-1/2} \le 2^{d/2+3}\eta^{-2}$. Either way
+  \eqref{eq:ratio} holds. Therefore
+  \[
+    \abs{\mathcal Y_k} \le 2\varepsilon_0 \abs S \cdot 2^{5d+7} \eta^{-2}
+    = \frac{\abs S}{32\, k_0},
+  \]
+  and summing over the $k_0$ scales bounds this part of $\mathcal Y$ by $\abs S / 32$.
+\end{proof}
+
+\section{The trimmed shell}\label{sec:trimmed}
+
+Keep $d \ge 7$ and $0 < \eta \le 1/d$, and let $\eta \le \kappa \le 1/2$. For a unit vector
+$u \in \R^d$ let
+\[
+  T_u = \{z \in S : \abs{u \cdot z} \le (1 - \kappa) M\}.
+\]
+This set is symmetric: $z \in T_u$ implies $-z \in T_u$. All bounds below are uniform in $u$.
+This matters because $u$ will depend on $M$.
+
+\begin{lemma}[caps]\label{lem:caps}
+  For $M \ge M_0(d, \eta, \kappa)$ and every unit $u$,
+  $\abs{S \setminus T_u} \le \frac{11}{10} V_{d-1} (2\kappa)^{(d+1)/2} M^d$.
+\end{lemma}
+
+\begin{proof}
+  Let $Q$ be orthogonal with $Q e_1 = u$. Then $S \setminus T_u \subseteq \Z^d \cap MQ(C)$,
+  where $C = \{\norm x \le 1,\ \abs{x_1} \ge 1 - \kappa\}$. Each of the two caps of $C$ has
+  volume
+  \[
+    \int_{1-\kappa}^1 V_{d-1}(1 - t^2)^{(d-1)/2}\, dt \le \kappa V_{d-1}(2\kappa)^{(d-1)/2},
+  \]
+  since $1 - t^2 \le 2\kappa$ there. Hence $\vol(C) \le V_{d-1}(2\kappa)^{(d+1)/2}$, and
+  Lemma~\ref{lem:uniform}, applied with $\gamma$ equal to a tenth of this bound, gives the
+  claim.
+\end{proof}
+
+\begin{lemma}[the flat face]\label{lem:face}
+  Let $0 < \theta_0 \le 1 - \kappa$. For $M \ge M_0(d, \eta, \kappa, \theta_0)$ and every
+  unit $u$,
+  \[
+    \abs{\{z \in T_u : u \cdot z \le -(1 - \kappa)M + \theta_0 M\}}
+    \ge \tfrac12 \theta_0\, \eta\, \kappa^{(d-3)/2} V_{d-1} M^d.
+  \]
+\end{lemma}
+
+\begin{proof}
+  The set contains $\Z^d \cap MQ(F)$ with $Qe_1 = u$ and
+  \[
+    F = \{x : 1 - \eta \le \norm x \le 1,\ -(1-\kappa) \le x_1 \le -(1 - \kappa) + \theta_0\}.
+  \]
+  Its points satisfy $\abs{x_1} \le 1 - \kappa$ because $\theta_0 \le 2(1 - \kappa)$. Write
+  $x = -t e_1 + w$ with $w \perp e_1$, so that $t \in [1 - \kappa - \theta_0, 1 - \kappa]$ and
+  $t \ge 0$. For such $t$ put $p = 1 - t^2$ and $q = (1 - \eta)^2 - t^2$. Then
+  $p \ge 2\kappa - \kappa^2 \ge \kappa$ and $p - q = 2\eta - \eta^2 \ge \eta$. By
+  Lemma~\ref{lem:facts}(d) and~(c), the slice $\{w : q \le \norm w^2 \le p\}$ has
+  $(d-1)$-volume at least
+  \[
+    V_{d-1}\, p^{(d-3)/2} \bigl(p - \max(q, 0)\bigr)
+    \ge V_{d-1}\, \kappa^{(d-3)/2} \min(\kappa, \eta) = V_{d-1}\, \kappa^{(d-3)/2}\eta.
+  \]
+  Integrating over $t$ gives $\vol(F) \ge \theta_0 \eta \kappa^{(d-3)/2} V_{d-1}$. Apply
+  Lemma~\ref{lem:uniform} with $\gamma = \vol(F)/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:trimmed-robust}
+  Let $\varepsilon_0$ be as in Proposition~\ref{prop:robust}, and assume
+  $(2\kappa)^{(d+1)/2} \le \varepsilon_0 \eta / 8$. For $M$ large and every unit $u$, writing
+  $T = T_u$:
+  \begin{enumerate}
+    \item[(a)] $\abs{S \setminus T} \le \varepsilon_0 \abs S / 2$, so
+      $\abs S / 2 \le \abs T \le \abs S$;
+    \item[(b)] every $E \subseteq T$ with $\abs{T \setminus E} \le \frac{\varepsilon_0}{2}\abs T$
+      satisfies $\abs{(T + T) \setminus (E + E)} \le \abs T / 8$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (a) By Lemmas~\ref{lem:caps}, \ref{lem:facts}(a) and~\ref{lem:size},
+  \[
+    \abs{S \setminus T} \le \tfrac{11}{10} \sqrt d\, V_d \cdot \tfrac{\varepsilon_0\eta}{8} M^d
+    \le \varepsilon_0 \cdot \tfrac15 d\eta V_d M^d \le \varepsilon_0 \abs S / 2.
+  \]
+  (b) We have
+  $\abs{S \setminus E} \le \abs{S \setminus T} + \abs{T \setminus E} \le \varepsilon_0 \abs S$.
+  Since $(T + T) \setminus (E + E) \subseteq (S + S) \setminus (E + E)$,
+  Proposition~\ref{prop:robust} and~(a) give the bound $\abs S / 16 \le \abs T / 8$.
+\end{proof}
+
+\section{Padding with an interval}
+
+The following is Shao's Proposition~5.6 in a self-contained form.
+
+\begin{proposition}\label{prop:padding}
+  Let $B_0 \subseteq \Z$ be finite and symmetric ($B_0 = -B_0$), let
+  $N = \max_{b \in B_0} \abs b \ge 1$, and let $\rho = \abs{B_0}/N$. Let
+  $\delta \in (0, 1)$ and $\lambda, \mu \in (0, 1]$ satisfy:
+  \begin{enumerate}
+    \item[(P1)] $\abs{\{(a, b) \in B_0 \times B_0 : a + b \in 2 \cdot B_0\}} \le \delta N^2$;
+    \item[(P2)] every $E \subseteq B_0$ with $\abs{B_0 \setminus E} \le \lambda \abs{B_0}$ has
+      $\abs{(B_0 + B_0) \setminus (E + E)} \le \abs{B_0}/8$;
+    \item[(P3)] $\abs{\{b \in B_0 : b \le -N + \abs{B_0}/8\}} \ge \mu \abs{B_0}$.
+  \end{enumerate}
+  Let $0 < \nu \le 1$ and $0 < \varepsilon \le \nu\rho \min(\lambda, \mu)/200$. Then there are
+  a finite $A \subseteq \Z$ and $\Gamma \subseteq A \times A$ with
+  $\abs\Gamma \ge (1 - \delta)\abs A^2$ and $\abs{A \Gsum A} \le (2 + \nu)\abs A$, such that
+  every $A', B' \subseteq A$ with $\abs{A'}, \abs{B'} \ge (1 - \varepsilon)\abs A$ satisfy
+  \[
+    \abs{A' + B'} > \abs{A \Gsum A} + \varepsilon \abs A.
+  \]
+\end{proposition}
+
+\begin{proof}
+  Let $L = \lceil 8/\nu \rceil \ge 8$ and $I = [N + 1, LN] \cap \Z$. Let
+  $A = B_0 \cup I$, which is a disjoint union, and let
+  \[
+    \Gamma = (A \times A) \setminus \{(a, b) \in B_0 \times B_0 : a + b \in 2 \cdot B_0\}.
+  \]
+
+  \emph{Sizes.} $\abs A = \abs{B_0} + (L - 1)N$. Since $L - 1 \le 8/\nu$ and
+  $\abs{B_0} \le 2N + 1 \le 3N$, we have $N \le \abs A \le 11N/\nu$. By~(P1),
+  $\abs\Gamma \ge \abs A^2 - \delta N^2 \ge (1 - \delta)\abs A^2$.
+
+  \emph{The restricted sumset.} We have $A \subseteq [-N, LN]$, $B_0 + I \subseteq [1, (L+1)N]$
+  and $I + I \subseteq [2N+2, 2LN]$. So the nonpositive elements of $A + A$ lie in
+  $B_0 + B_0$. Let $x \in B_0$ with $x \le 0$. If $2x = a + b$ with $a, b \in A$, then
+  $a, b \in B_0$, and $(a, b) \notin \Gamma$. So $2x \notin A \Gsum A$. By symmetry at least
+  $\abs{B_0}/2$ elements of $B_0$ are nonpositive. Writing $P = (B_0 + B_0) \cap (-\infty, 0]$,
+  \begin{equation}\label{eq:restricted}
+    \abs{A \Gsum A} \le \abs P - \tfrac12\abs{B_0} + 2LN.
+  \end{equation}
+  As $\abs P \le 2N + 1$, this gives
+  $\abs{A \Gsum A} - 2\abs A \le 4N + 1 - \frac52\abs{B_0} \le 4N$, while
+  $\nu\abs A \ge \nu(L - 1)N \ge (8 - \nu)N \ge 7N$. Hence
+  $\abs{A \Gsum A} \le (2 + \nu)\abs A$.
+
+  \emph{Large subsets.} Let $A', B' \subseteq A$ miss at most $k := \varepsilon\abs A$
+  elements each. From $\abs A \le 11N/\nu$ and the bound on $\varepsilon$,
+  \begin{equation}\label{eq:k}
+    k \le \tfrac{11}{200} \abs{B_0} \min(\lambda, \mu).
+  \end{equation}
+  Let $E = A' \cap B' \cap B_0$. Then $\abs{B_0 \setminus E} \le 2k \le \lambda\abs{B_0}$, and
+  $E + E \subseteq A' + B'$. So~(P2) gives
+  $\abs{(A' + B') \cap (-\infty, 0]} \ge \abs P - \abs{B_0}/8$.
+
+  For the positive part, (P3) and $2k < \mu\abs{B_0}$ give some $b \in E$ with
+  $-N \le b \le -N + \tau$, where $\tau = \abs{B_0}/8$. The set $b + (I \cap B')$ lies in
+  $A' + B'$ and covers all but at most $k$ elements of
+  $b + I \supseteq [\tau + 1, (L - 1)N]$. Next, let
+  $m \in [2N + 2 + 2k,\ 2LN - 2k]$. The number of $x \in I$ with $m - x \in I$ is
+  $\min(m - 2N - 1, 2LN + 1 - m) \ge 2k + 1$. At most $k$ of these $x$ are outside $A'$, and at
+  most $k$ have $m - x \notin B'$. So $m \in (I \cap A') + (I \cap B')$. By~\eqref{eq:k},
+  $k \le 0.17N$, so $(L - 1)N \ge 2N + 1 + 2k$ and the two ranges overlap. Hence $A' + B'$
+  misses at most $\tau + k + 2k$ elements of $[1, 2LN]$.
+
+  Combining with~\eqref{eq:restricted},
+  \[
+    \abs{A' + B'} - \abs{A \Gsum A}
+    \ge \bigl(\tfrac12 - \tfrac18\bigr)\abs{B_0} - \tau - 3k = \tfrac14\abs{B_0} - 3k > k,
+  \]
+  because $4k \le \frac{44}{200}\abs{B_0} < \frac14\abs{B_0}$ by~\eqref{eq:k}.
+\end{proof}
+
+\section{The counterexample}
+
+\begin{proposition}\label{prop:counterexample}
+  There is $d_0$ such that for every integer $d \ge d_0$ and every $0 < \nu \le 1$ there are a
+  finite $A \subseteq \Z$ and $\Gamma \subseteq A \times A$ with
+  \[
+    \abs\Gamma \ge (1 - 2^{-d^2})\abs A^2
+    \quad\text{and}\quad
+    \abs{A \Gsum A} \le (2 + \nu)\abs A,
+  \]
+  such that every $A', B' \subseteq A$ with
+  $\abs{A'}, \abs{B'} \ge (1 - \varepsilon_d)\abs A$, where $\varepsilon_d = \nu\, 2^{-36d}$,
+  satisfy $\abs{A' + B'} > \abs{A \Gsum A} + \varepsilon_d \abs A$.
+\end{proposition}
+
+\begin{proof}
+  \emph{Parameters.} Let
+  \[
+    \eta = 2^{-4d}, \qquad \kappa = 2^{-41}, \qquad \theta_0 = \eta\, 8^{-d-3} = 2^{-7d-9}.
+  \]
+  Then $k_0 = 5d + 7$ and $\varepsilon_0 = 2^{-13d-13}/(5d+7)$ in
+  Proposition~\ref{prop:robust}. We have $\eta \le \kappa \le 1/2$ and $\eta \le 1/d$. The
+  hypothesis of Lemma~\ref{lem:trimmed-robust} reads
+  $2^{-20(d+1)} \le 2^{-17d-16}/(5d+7)$, which holds since $5d + 7 \le 2^{3d+4}$. Let $d_0$
+  be at least $7$ and large enough for the finitely many inequalities between functions of
+  $d$ used below.
+
+  \emph{Construction.} Fix $d \ge d_0$ and $\nu$. Take $M$ so large that
+  Lemmas~\ref{lem:freiman}, \ref{lem:size}, \ref{lem:progressions}, \ref{lem:face} and
+  \ref{lem:trimmed-robust} and Proposition~\ref{prop:robust} all hold. Lemmas~\ref{lem:face}
+  and~\ref{lem:trimmed-robust} hold uniformly in $u$. Let $c$ be given by
+  Lemma~\ref{lem:freiman}, $u = c/\norm c$, $T = T_u$ and $\varphi(z) = c \cdot z$. Put
+  $B_0 = \varphi(T)$.
+
+  Since $T + T \subseteq \Z^d \cap B(0, 2M)$, $\varphi$ is injective on $T + T$, and hence
+  also on $T$ and on $2 \cdot T$. In particular, for $a, b, x \in T$ we have
+  $\varphi(a) + \varphi(b) = 2\varphi(x)$ if and only if $a + b = 2x$, and
+  $\varphi(E) + \varphi(E) = \varphi(E + E)$ has size $\abs{E + E}$ for $E \subseteq T$. The
+  set $B_0$ is symmetric because $T$ is symmetric and $\varphi$ is odd. Let
+  $N = \max \abs{B_0}$. For $z \in T$, $\abs{\varphi(z)} = \norm c\, \abs{u \cdot z}$, so
+  \[
+    \abs T / 3 \le N \le (1 - \kappa)M\norm c \le M \norm c \le 8^{d+1} d\, V_d M^d.
+  \]
+  Here the first inequality holds because $B_0 \subseteq [-N, N]$, and the last one is
+  Lemma~\ref{lem:freiman}. By Lemmas~\ref{lem:trimmed-robust}(a) and~\ref{lem:size},
+  $\abs{B_0} = \abs T \ge \frac15 d\eta V_d M^d$.
+
+  \emph{Density.}
+  $\rho = \abs{B_0}/N \ge \eta/(5 \cdot 8^{d+1}) \ge \eta\, 8^{-d-2} = 2^{-7d-6}$.
+
+  \emph{(P1) with $\delta = 2^{-d^2}$.} By Lemmas~\ref{lem:progressions} and~\ref{lem:size},
+  the number of pairs is at most
+  \[
+    \tfrac{11}{10}\abs T V_d (8\eta)^{d/2}M^d
+    \le \bigl(\tfrac{11}{10}\bigr)^2 d\eta (8\eta)^{d/2} V_d^2 M^{2d}.
+  \]
+  Also $N^2 \ge \abs T^2/9 \ge d^2\eta^2 V_d^2 M^{2d}/225$. So the ratio to $N^2$ is at most
+  $300 (8\eta)^{d/2}/\eta = 300 \cdot 2^{-2d^2 + 11d/2} \le 2^{-d^2}$.
+
+  \emph{(P2) with $\lambda = \varepsilon_0/2$.} This is Lemma~\ref{lem:trimmed-robust}(b),
+  transported by $\varphi$. A set $E' \subseteq B_0$ is $\varphi(E)$ for
+  $E = T \cap \varphi^{-1}(E')$, with $\abs{T \setminus E} = \abs{B_0 \setminus E'}$ and
+  $\abs{(B_0 + B_0) \setminus (E' + E')} = \abs{(T + T) \setminus (E + E)}$.
+
+  \emph{(P3) with $\mu = 2^{-28d}$.} Let $z \in T$ with
+  $u \cdot z \le -(1 - \kappa)M + \theta_0 M$. Then
+  \[
+    \varphi(z) \le -(1 - \kappa) M\norm c + \theta_0 M \norm c \le -N + \abs{B_0}/8,
+  \]
+  because $\theta_0 M \norm c \le \eta\, 8^{-d-3} 8^{d+1} d V_d M^d = d\eta V_d M^d / 64 \le
+  \abs{B_0}/8$. By Lemma~\ref{lem:face} and the injectivity of $\varphi$ on $T$, at least
+  $\frac12\theta_0\eta\kappa^{(d-3)/2}V_{d-1}M^d$ elements of $B_0$ satisfy (P3). Dividing by
+  $\abs{B_0} \le \abs S \le \frac{11}{10} d\eta V_d M^d$ and using $V_{d-1} \ge V_d$, the
+  proportion is at least
+  \[
+    \frac{\theta_0 \kappa^{d/2}}{3d} = \frac{2^{-7d-9}\, 2^{-41d/2}}{3d} \ge 2^{-28d}.
+  \]
+
+  \emph{Conclusion.} We have
+  $\min(\lambda, \mu) = \min(2^{-13d-14}/(5d+7), 2^{-28d}) = 2^{-28d}$, so
+  \[
+    \frac{\nu\rho\min(\lambda, \mu)}{200} \ge \frac{\nu\, 2^{-35d-6}}{200}
+    \ge \nu\, 2^{-36d} = \varepsilon_d.
+  \]
+  Proposition~\ref{prop:padding} with $\varepsilon = \varepsilon_d$ gives $A$ and $\Gamma$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $d_0$ be as in Proposition~\ref{prop:counterexample}, and let $D_0$ be large enough that
+$\lfloor \log_2 D / 36 \rfloor \ge d_0$ and $\log_2 D \ge 1332$ for $D \ge D_0$. Let
+$K, \varepsilon, \delta$ be as in the theorem. Put $\nu = \min(K - 2, 1)$, so that
+$\varepsilon = \nu / D$, and $d = \lfloor \log_2 D / 36 \rfloor$. Then
+$\varepsilon_d = \nu\, 2^{-36d} \ge \nu / D = \varepsilon$.
+
+Let $A, \Gamma$ be given by Proposition~\ref{prop:counterexample}, and suppose that
+$\delta \ge 2^{-d^2}$. Then $\abs\Gamma \ge (1 - \delta)\abs A^2$ and
+$\abs{A \Gsum A} \le (2 + \nu)\abs A \le K\abs A$. Admissibility, applied with $B = A$, gives
+$A', B' \subseteq A$ with $\abs{A'}, \abs{B'} \ge (1 - \varepsilon)\abs A \ge
+(1 - \varepsilon_d)\abs A$ and
+\[
+  \abs{A' + B'} \le \abs{A \Gsum A} + \varepsilon\abs A \le \abs{A \Gsum A} + \varepsilon_d\abs A.
+\]
+This contradicts Proposition~\ref{prop:counterexample}. Hence $\delta < 2^{-d^2}$. Since
+$d \ge \log_2 D/36 - 1 \ge \log_2 D / 37$,
+\[
+  \delta < 2^{-(\log_2 D)^2/1369} = \exp\Bigl(-\frac{\log^2 D}{1369 \log 2}\Bigr)
+  \le \exp(-10^{-3}\log^2 D),
+\]
+as $1369 \log 2 < 949$. \qed
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection*{Why the digit map loses a factor $d^{d/2}$}
+In Proposition~\ref{prop:padding}, take $A' = B' = A$. The sums lost from $A + A$ when passing
+to $A \Gsum A$ lie in $2 \cdot B_0$, so
+$\varepsilon\abs A < \abs{A + A} - \abs{A \Gsum A} \le \abs{B_0}$. Since $\abs A \ge N$, this
+forces
+\[
+  \varepsilon < \abs{B_0}/N = \rho,
+\]
+the density of $B_0$ in its convex hull. The same holds for any padding with doubling below
+$3$: by Freiman's $3k-4$ theorem, $A$ then lies in an arithmetic progression of length
+$O(\abs A)$. Shao uses the digit map $z \mapsto \sum_i z_i (10M)^{i}$. It sends the shell,
+with about $d\eta V_d M^d$ points, into an interval of length about $(10M)^d$, so
+$\rho \approx d\eta V_d\, 10^{-d} = d^{-d/2 + o(d)}$. On the other hand $S$ contains about
+$\abs S\, V_d(\sqrt\eta M)^d$ pairs $(x, z)$ with $x + z \in 2 \cdot S$, so
+$\delta \ge \eta^{O(d)}$. If $\varepsilon = e^{-L}$, these two facts give $d \lesssim L/\log L$
+and $\log(1/\eta) \le L$. So with the digit map one can reach at most
+$\delta \le \exp(-cL^2/\log L)$, that is $\exp(-c\log^2 D / \log\log D)$. That much is
+attained by the digit map with $\eta = d^{-d}$, which improves Shao's exponent by one factor
+of $\log\log D$. Lemma~\ref{lem:freiman} removes the remaining loss: there
+$\rho \ge \eta\, 8^{-d-2}$.
+
+\subsection*{The other two changes}
+Two further losses of order $d^{-\Theta(d)}$ in Shao's argument, and in a direct discrete
+version of it, are artifacts of the counting.
+\begin{enumerate}
+  \item In the robust sumset estimate, the sums $y$ served by a removed point $x$ lie in the
+    ball $B(2x, \sqrt{8Ms})$. Counting them by the cube $(2\sqrt{8Ms}+1)^d$ instead of the
+    ball volume, against a lens whose volume contains $V_{d-1}$, loses $V_{d-1} \approx
+    d^{-d/2}$. Counting by balls, as in~\eqref{eq:ratio}, avoids it.
+  \item Once $\varepsilon_0 = e^{-O(d)}$, the caps may be cut off at a constant height
+    $\kappa$ (Lemma~\ref{lem:trimmed-robust}). Then the factor $\kappa^{(d-3)/2}$ in the face
+    count is only exponential. With $\kappa$ a negative power of $d$, as forced by
+    $\varepsilon_0 = d^{-\Theta(d)}$, it would be $d^{-\Theta(d)}$.
+\end{enumerate}
+
+\subsection*{Relation to the Lean formalization}
+The formalization of Shao's Theorem~1.4 in this repository follows the outline above, but uses
+the digit map. A formalization of Theorem~\ref{thm:main} would change it as follows.
+\begin{itemize}
+  \item \texttt{Shell/Progression.lean} would stay as it is. Its cube count is absorbed by
+    $\eta^{d/2}$.
+  \item \texttt{Shell/Sumset.lean} would count the sums near $2x$ by ball volume, through
+    the lemma \texttt{card\_le\_volume}.
+  \item The files \texttt{Shell/Basic.lean} and \texttt{Shell/Size.lean} would trim and count caps in a
+    direction $u$ instead of $e_1$. This can be done by rotation, as in
+    \texttt{Shell/Lens.lean}.
+  \item \texttt{Digits.lean} would be replaced by Lemma~\ref{lem:freiman}.
+  \item \texttt{Padding.lean} would be essentially unchanged, apart from its constants.
+  \item \texttt{NonPolynomial.lean} would take the parameters of
+    Proposition~\ref{prop:counterexample} and $d \approx \log_2 D / 36$.
+\end{itemize}
+
+\end{document}

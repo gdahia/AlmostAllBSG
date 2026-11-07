@@ -56,19 +56,20 @@ theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow'
   VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow hA hB hK hε hε₁ hΓ
     hΓcard hS
 
-/-- **Theorem 1.4** of Shao. In Theorem 1.1 for `G = ℤ`, the modulus `δ` cannot depend
-polynomially on `ε` and `K - 2`: there is an absolute `c > 0` such that if `K > 2`, `ε > 0`,
-`D = min (K - 2) 1 / ε` is large enough, and for all `A` and `B` with `#A = #B = N` and all
-`Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs and `#(restrictedSumset Γ) ≤ K * N` there are
-`A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
-`#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`, then `δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`. -/
+/-- **Theorem 1.4** of Shao, in a stronger form. In Theorem 1.1 for `G = ℤ`, the modulus `δ`
+cannot depend polynomially on `ε` and `K - 2`: there is an absolute `c > 0` such that if `K > 2`,
+`ε > 0`, `D = min (K - 2) 1 / ε` is large enough, and for all `A` and `B` with `#A = #B = N` and
+all `Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs and `#(restrictedSumset Γ) ≤ K * N` there
+are `A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N` elements each such that
+`#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`, then `δ ≤ exp (-c * log D ^ 2)`. Shao proves
+`δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`. -/
 theorem exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add' :
     ∃ c > (0 : ℝ), ∃ D₀ : ℝ, ∀ K ε δ : ℝ, 2 < K → 0 < ε → D₀ ≤ min (K - 2) 1 / ε →
       (∀ (A B : Finset ℤ) (Γ : Finset (ℤ × ℤ)) (N : ℕ), #A = N → #B = N → Γ ⊆ A ×ˢ B →
         (1 - δ) * N ^ 2 ≤ #Γ → #(restrictedSumset Γ) ≤ K * N →
           ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
             #(A' + B') ≤ #(restrictedSumset Γ) + ε * N) →
-        δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2 / log (log (min (K - 2) 1 / ε)) ^ 2) :=
+        δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2) :=
   exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add
 
 end AlmostAllBSG
