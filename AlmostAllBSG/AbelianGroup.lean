@@ -76,7 +76,6 @@ lemma four_mul_delta_le (L η : ℝ) :
     4 * delta L η ≤
       ArithmeticRemoval.removalConst (16 * (4 * L ^ 3) ^ 7) (η / 2 / (4 * L ^ 3)) := by
   rw [delta, div_div, (by ring : 2 * (4 * L ^ 3) = 8 * L ^ 3)]
-  push_cast
   grw [min_le_right]
   linarith
 

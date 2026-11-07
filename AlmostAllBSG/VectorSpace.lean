@@ -320,7 +320,6 @@ lemma rpow_le_delta {L η : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) (hη : 0 < η) (h
   have h₅ : (η / L) ^ 5 ≤ η / 16 := by
     nlinarith [pow_le_pow_left₀ hx.le (by linarith : η / L ≤ 1 / 2) 4]
   rw [Real.rpow_add hx, Real.rpow_ofNat, delta]
-  push_cast
   refine le_min ?_ ?_
   · nlinarith [pow_pos hx 5]
   · grw [rpow_le_rpow_div (p := p) hC hL hη hη₁, h₅, div_eq_mul_one_div _ (4 : ℝ)]
@@ -336,7 +335,6 @@ lemma four_mul_delta_le (p : ℕ) (C L η : ℝ) :
     4 * delta p C L η ≤ (η / 2 / (4 * L ^ 3) / (6 * p * (16 * (4 * L ^ 3) ^ 7) ^ 3)) ^ C := by
   rw [delta, (by ring : η / 2 / (4 * L ^ 3) / (6 * p * (16 * (4 * L ^ 3) ^ 7) ^ 3) =
     η / (48 * p * L ^ 3 * (16 * (4 * L ^ 3) ^ 7) ^ 3))]
-  push_cast
   linarith [min_le_right (η / 16) ((η / (48 * p * L ^ 3 * (16 * (4 * L ^ 3) ^ 7) ^ 3)) ^ C / 4)]
 
 /-- **The almost-all Balog–Szemerédi–Gowers theorem in `Fin n → ZMod p`, for sets of unequal
