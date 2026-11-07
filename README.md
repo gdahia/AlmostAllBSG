@@ -1,15 +1,8 @@
 # On an almost all version of the Balog–Szemerédi–Gowers theorem
 
-Lean 4 formalization of the main results of Xuancheng Shao,
+Lean 4 formalisation of the main results of Xuancheng Shao,
 [*On an almost all version of the Balog–Szemerédi–Gowers theorem*](https://arxiv.org/abs/1811.10707),
 Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}\_p^n$, and Theorem 1.4.
-Corollary 1.2, on sets with $\left\lvert A + A\right\rvert \le 3\left\lvert A\right\rvert - 4$,
-belongs to a separate project.
-
-The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ comes from the formalization of
-Fox and Lovász, [*A tight bound for Green's arithmetic triangle removal lemma in vector
-spaces*](https://arxiv.org/abs/1606.01230), in
-[ArithmeticTriangleRemovalInVectorSpaces](https://github.com/gdahia/ArithmeticTriangleRemovalInVectorSpaces).
 
 ## Results
 
@@ -31,8 +24,7 @@ R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace, \qquad
 R(K, \varepsilon) = \frac{1}{2}\thinspace \tau\left(\frac{\varepsilon}{36 (1 + K)^2}\right),$$
 
 and $\tau$ is the bound `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in
-Mathlib. In Lean, $\Delta$ and $R$ are `AlmostAllBSG.delta` and
-`AlmostAllBSG.ArithmeticRemoval.removalConst`.
+Mathlib.
 
 **Theorem 2**
 (`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`, Theorem 1.1
@@ -51,9 +43,6 @@ $C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lov
 
 $$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right).$$
 
-In Lean, $\mathbb{F}\_p^n$ is `Fin n → ZMod p`, and $c_p$ and $C_p$ are
-`ArithmeticTriangleRemovalInVectorSpaces.c p` and `ArithmeticTriangleRemovalInVectorSpaces.C p`.
-
 **Theorem 3**
 (`AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`,
 Theorem 1.4 of the paper). There are $c > 0$ and $D_0$ such that the following holds. Let
@@ -71,8 +60,7 @@ So in $\mathbb{Z}$ the modulus $\delta$ of Theorem 1.1 cannot be polynomial in $
 $K - 2$.
 
 [Solution.lean](AlmostAllBSGPalomar/Solution.lean) proves the statements of
-[Challenge.lean](AlmostAllBSGPalomar/Challenge.lean), which use the library names with a prime,
-by the library theorems.
+[Challenge.lean](AlmostAllBSGPalomar/Challenge.lean) by the library theorems.
 
 ## Files
 
@@ -111,9 +99,7 @@ formalization of Fox and Lovász. It states Theorems 1 to 3 as
 `exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add'` with
 `sorry`. `comparator.json` names these theorems, `AlmostAllBSGPalomar.Challenge` and
 `AlmostAllBSGPalomar.Solution` as the modules to compare, and `propext`, `Classical.choice` and
-`Quot.sound` as the permitted axioms. The two modules sit in `AlmostAllBSGPalomar/` rather than at
-the root, so that they do not clash with the `Challenge` and `Solution` modules of other Palomar
-submissions.
+`Quot.sound` as the permitted axioms.
 
 ## Build
 
