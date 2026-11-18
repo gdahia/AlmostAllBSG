@@ -385,7 +385,7 @@ private lemma card_latticeShell_sdiff_le {ε₀ κ : ℝ} {u : EuclideanSpace �
     (hT' : #(trimmedShell d M η κ u \ T') ≤ ε₀ / 2 * #(trimmedShell d M η κ u))
     (hcaps : #(latticeShell d M η \ trimmedShell d M η κ u) ≤ ε₀ / 2 * #(latticeShell d M η)) :
     #(latticeShell d M η \ T') ≤ ε₀ * #(latticeShell d M η) := by
-  grw [card_le_card (sdiff_triangle _ (trimmedShell d M η κ u) T'), sup_eq_union, card_union_le]
+  grw [card_le_card (sdiff_triangle _ (trimmedShell d M η κ u) T'), card_union_le]
   push_cast
   have := card_le_card (trimmedShell_subset (d := d) (M := M) (η := η) (κ := κ) (u := u))
   rify at this
