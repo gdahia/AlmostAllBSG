@@ -54,7 +54,8 @@ private lemma eventually_gt_of_continuousAt (c : ℝ) {g : ℝ → ℝ} {L : ℝ
 private lemma volume_closedBall_sdiff_ball (hd : d ≠ 0) {r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) :
     volume (closedBall (0 : EuclideanSpace ℝ (Fin d)) R \ ball 0 r) =
       ENNReal.ofReal (R ^ d * unitBallVolume d - r ^ d * unitBallVolume d) := by
-  rw [measure_sdiff (by grw [ball_subset_closedBall, hrR]) measurableSet_ball.nullMeasurableSet
+  rw [measure_sdiff (ball_subset_closedBall.trans (closedBall_subset_closedBall hrR))
+    measurableSet_ball.nullMeasurableSet
     measure_ball_lt_top.ne, volume_closedBall_eq _ (by linarith),
     ENNReal.ofReal_sub _ (mul_nonneg (by positivity) (unitBallVolume_pos d).le)]
   rcases hr.eq_or_lt with rfl | hr
@@ -153,7 +154,7 @@ lemma exists_forall_card_latticeShell_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ :
   rw [volume_closedBall_sdiff_ball (by grind) (le_max_right _ _)
     (max_le (by linarith [Real.sqrt_nonneg d, mul_nonneg hη.le M.cast_nonneg]) (by positivity)),
     ← sub_mul] at hK
-  grw [mul_le_mul_of_nonneg_right h hV.le] at hK
+  grw [h] at hK
   simpa [mul_right_comm] using ENNReal.toReal_le_of_le_ofReal (by positivity) hK
 
 /-- The two caps `|z 0| > (1 - κ) * M` of the shell are the cap `z 0 > (1 - κ) * M` and its image
@@ -400,8 +401,7 @@ lemma exists_forall_card_filter_add_le (hd : 1 ≤ d) (hη : 0 < η) (hη₁ : �
     (ε := (400 * d * 2 ^ d : ℝ)⁻¹ * η)
   have hV := unitBallVolume_pos d
   rw [volume_closedBall_sdiff_ball (by grind) hr hrR, ← sub_mul _ _ (unitBallVolume d)] at hK
-  grw [mul_le_mul_of_nonneg_right h₂ hV.le, ← ENNReal.ofReal_natCast,
-    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hK
+  grw [h₂, ← ENNReal.ofReal_natCast, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hK
   rify
   linarith
 

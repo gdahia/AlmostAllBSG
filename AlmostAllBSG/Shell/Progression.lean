@@ -50,8 +50,9 @@ lemma norm_sq_le_of_mem_latticeShell {x y : Fin d → ℤ} (hη₁ : η ≤ 1)
 
 /-- If `a`, `x` and `b` lie in the shell and `a + b = 2 * x`, then `b` lies within `√(2 * η) * M`
 of `x`. -/
-lemma dist_le_of_add_eq_two_mul {a b x : Fin d → ℤ} (hη₁ : η ≤ 1) (ha : a ∈ latticeShell d M η)
-    (hb : b ∈ latticeShell d M η) (hx : x ∈ latticeShell d M η) (hab : 2 * x = a + b) :
+private lemma dist_le_of_add_eq_two_mul {a b x : Fin d → ℤ} (hη₁ : η ≤ 1)
+    (ha : a ∈ latticeShell d M η) (hb : b ∈ latticeShell d M η) (hx : x ∈ latticeShell d M η)
+    (hab : 2 * x = a + b) :
     dist (toE b) (toE x) ≤ √(2 * η) * M := by
   rw [dist_eq_norm, ← toE_sub, ← Real.sqrt_sq M.cast_nonneg, ← Real.sqrt_mul' _ (by positivity)]
   exact Real.le_sqrt_of_sq_le

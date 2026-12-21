@@ -96,8 +96,8 @@ lemma sub_mul_le_card_of_card_sdiff_le {G : Type*} [DecidableEq G] {X X₁ : Fin
 
 /-- Removing at most `a` elements from `X` and then at most `b` from the result removes at most
 `a + b` elements from `X`. -/
-lemma card_sdiff_le_add {G : Type*} [DecidableEq G] {X X₁ X₀ : Finset G} {a b : ℝ} (hX₁ : X₁ ⊆ X)
-    (hX₀ : X₀ ⊆ X₁) (h₁ : #(X \ X₁) ≤ a) (h₀ : #(X₁ \ X₀) ≤ b) :
+private lemma card_sdiff_le_add {G : Type*} [DecidableEq G] {X X₁ X₀ : Finset G} {a b : ℝ}
+    (hX₁ : X₁ ⊆ X) (hX₀ : X₀ ⊆ X₁) (h₁ : #(X \ X₁) ≤ a) (h₀ : #(X₁ \ X₀) ≤ b) :
     #(X \ X₀) ≤ a + b := by
   rw [cast_card_sdiff (hX₀.trans hX₁)]
   rw [cast_card_sdiff hX₁] at h₁
@@ -110,9 +110,9 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G] {X Y P : Finset G}
 sum outside `P`, where `#P ≤ L * min #X #Y` and `δ ≤ η / 16`, then the covering bound removes at
 most `η / 2 * #X` elements from `X` and at most `η / 2 * #Y` from `Y` and leaves sets `X₁` and `Y₁`,
 each with at least half the elements, with `#(X₁ + Y₁) ≤ 4 * L ^ 3 * min #X₁ #Y₁`. -/
-lemma exists_subset_card_add_le_mul_min_of_le (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L)
-    (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y) {δ : ℝ} (hδ : 0 < δ) (hδη : δ ≤ η / 16)
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
+private lemma exists_subset_card_add_le_mul_min_of_le (hX : X.Nonempty) (hY : Y.Nonempty)
+    (hL : 1 ≤ L) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y) {δ : ℝ} (hδ : 0 < δ)
+    (hδη : δ ≤ η / 16) (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
     ∃ X₁ ⊆ X, ∃ Y₁ ⊆ Y, #(X \ X₁) ≤ η / 2 * #X ∧ #(Y \ Y₁) ≤ η / 2 * #Y ∧
       (#X : ℝ) ≤ 2 * #X₁ ∧ (#Y : ℝ) ≤ 2 * #Y₁ ∧ #(X₁ + Y₁) ≤ 4 * L ^ 3 * min (#X₁ : ℝ) #Y₁ := by
   obtain ⟨X₁, hX₁, Y₁, hY₁, hX₁d, hY₁d, hS₁⟩ :=
@@ -128,7 +128,7 @@ lemma exists_subset_card_add_le_mul_min_of_le (hX : X.Nonempty) (hY : Y.Nonempty
     (by exact_mod_cast hY.card_pos) (by positivity) (by positivity) hP hS₁, one_le_pow₀ (n := 3) hL]
 
 /-- Pruning by the covering bound, with the modulus `delta L η`. -/
-lemma exists_subset_card_add_le_mul_min (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L)
+private lemma exists_subset_card_add_le_mul_min (hX : X.Nonempty) (hY : Y.Nonempty) (hL : 1 ≤ L)
     (hη : 0 < η) (hη₁ : η ≤ 1) (hP : #P ≤ L * min (#X : ℝ) #Y)
     (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ delta L η * (#X * #Y)) :
     ∃ X₁ ⊆ X, ∃ Y₁ ⊆ Y, #(X \ X₁) ≤ η / 2 * #X ∧ #(Y \ Y₁) ≤ η / 2 * #Y ∧

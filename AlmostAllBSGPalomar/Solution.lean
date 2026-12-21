@@ -7,8 +7,10 @@ module -- shake: keep-all
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import AlmostAllBSG.NonPolynomial
-public import AlmostAllBSG.VectorSpace
+public import AlmostAllBSG.AbelianGroup
+public import ArithmeticTriangleRemovalInVectorSpaces.MulticoloredSumFree.Exponent
+import AlmostAllBSG.NonPolynomial
+import AlmostAllBSG.VectorSpace
 
 /-!
 # On an almost all version of the Balog–Szemerédi–Gowers theorem
@@ -39,9 +41,9 @@ theorem exists_subset_card_add_le_card_restrictedSumset_add' {G : Type*} [AddCom
       #(A' + B') ≤ #(restrictedSumset Γ) + ε * N :=
   exists_subset_card_add_le_card_restrictedSumset_add hA hB hK hε hε₁ hΓ hΓcard hS
 
-/-- **Theorem 1.1** of Shao in `F_p^n` with `δ = (ε / K) ^ O_p(1)`. Let `A` and `B` be subsets of
-`Fin n → ZMod p` with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1 / 2`, and let `Γ ⊆ A ×ˢ B` have at
-least `(1 - (ε / K) ^ (C p * (66 + logb 2 p) + 5)) * N ^ 2` pairs. If
+/-- **Theorem 1.1** of Shao in `Fin n → ZMod p` with `δ = (ε / K) ^ O_p(1)`. Let `A` and `B` be
+subsets of `Fin n → ZMod p` with `#A = #B = N`, let `K ≥ 1` and `0 < ε ≤ 1 / 2`, and let
+`Γ ⊆ A ×ˢ B` have at least `(1 - (ε / K) ^ (C p * (66 + logb 2 p) + 5)) * N ^ 2` pairs. If
 `#(restrictedSumset Γ) ≤ K * N`, then there are `A' ⊆ A` and `B' ⊆ B` with at least
 `(1 - ε) * N` elements each such that `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
 theorem VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow' {p : ℕ}

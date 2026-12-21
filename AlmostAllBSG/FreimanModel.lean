@@ -6,7 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.Additive.FreimanHom
@@ -60,7 +59,7 @@ variable {H F : Type*} [AddCommGroup H] [DecidableEq H] [FunLike F G H] [AddMono
 
 /-- An additive homomorphism whose kernel meets `X + X - X - X` only in `0` is a Freiman isomorphism
 of order `2` from `X` onto its image. -/
-lemma isAddFreimanIso_two_of_forall_map_eq_zero (f : F)
+private lemma isAddFreimanIso_two_of_forall_map_eq_zero (f : F)
     (hf : ∀ x ∈ X + X - X - X, f x = 0 → x = 0) :
     IsAddFreimanIso 2 (X : Set G) (X.image f : Set H) f where
   bijOn := by

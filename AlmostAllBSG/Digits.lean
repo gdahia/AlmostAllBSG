@@ -11,7 +11,7 @@ public import Mathlib.Algebra.Order.Group.Unbundled.Abs
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.Data.Fintype.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith.Frontend
@@ -26,8 +26,8 @@ import Mathlib.Tactic.Positivity.Finset
 The additive map `digits d M : (Fin d → ℤ) →+ ℤ` sends `z` to `∑ i, z i * (10 * M) ^ (d - 1 - i)`,
 so that `z 0` is the leading digit in base `10 * M`. On the box `[-2 * M, 2 * M] ^ d` it is
 injective, so it is a Freiman isomorphism of order `2` from any subset of `[-M, M] ^ d` onto its
-image. This is how Shao turns the lattice shell in `ℤ ^ d` into a set of integers in the proof of
-Proposition 5.5.
+image. This is how Shao turns the lattice shell in `Fin d → ℤ` into a set of integers in the proof
+of Proposition 5.5.
 
 ## Main definitions
 
@@ -70,7 +70,7 @@ lemma digits_succ {n : ℕ} (z : Fin (n + 1) → ℤ) :
 
 /-- If `|z i| ≤ c` for all `i`, then `(10 * M - 1) * |digits d M z| ≤ c * ((10 * M) ^ d - 1)`. This
 is the bound `|digits d M z| ≤ c * ((10 * M) ^ d - 1) / (10 * M - 1)` without division. -/
-lemma mul_abs_digits_le (hM : 1 ≤ M) {c : ℤ} {z : Fin d → ℤ} (hz : ∀ i, |z i| ≤ c) :
+private lemma mul_abs_digits_le (hM : 1 ≤ M) {c : ℤ} {z : Fin d → ℤ} (hz : ∀ i, |z i| ≤ c) :
     (10 * M - 1) * |digits d M z| ≤ c * ((10 * M) ^ d - 1) := by
   rw [← geom_sum_mul, ← sum_range_reflect, ← Fin.sum_univ_eq_sum_range, ← mul_assoc,
     mul_comm (10 * M - 1 : ℤ)]

@@ -92,8 +92,8 @@ private lemma card_sdiff_filter_le {A : Finset G} {A' : Finset H} (f : F) (hf : 
 /-- Removability pulls back along a map `f` from `X` to `Y` that is injective on `X` and reflects
 the equation `a + b = c` on `X`: if `Y` is `(ε', δ')`-removable, `δ * #X ^ 2 ≤ δ' * #Y ^ 2` and
 `ε' * #Y ≤ ε * #X`, then `X` is `(ε, δ)`-removable. -/
-lemma IsRemovable.comap [AddMonoidHomClass F G H] {X : Finset G} {Y : Finset H} {ε δ ε' δ' : ℝ}
-    (f : F) (h : IsRemovable Y ε' δ') (hXY : ∀ x ∈ X, f x ∈ Y) (hf : Set.InjOn f X)
+private lemma IsRemovable.comap [AddMonoidHomClass F G H] {X : Finset G} {Y : Finset H}
+    {ε δ ε' δ' : ℝ} (f : F) (h : IsRemovable Y ε' δ') (hXY : ∀ x ∈ X, f x ∈ Y) (hf : Set.InjOn f X)
     (hsol : ∀ a ∈ X, ∀ b ∈ X, ∀ c ∈ X, f a + f b = f c → a + b = c)
     (hδ : δ * #X ^ 2 ≤ δ' * #Y ^ 2) (hε : ε' * #Y ≤ ε * #X) : IsRemovable X ε δ := by
   intro A hA B hB C hC hcount
@@ -101,7 +101,7 @@ lemma IsRemovable.comap [AddMonoidHomClass F G H] {X : Finset G} {Y : Finset H} 
     h (A.image f) (image_subset_iff.2 fun a ha ↦ hXY a (hA ha))
       (B.image f) (image_subset_iff.2 fun b hb ↦ hXY b (hB hb))
       (C.image f) (image_subset_iff.2 fun c hc ↦ hXY c (hC hc))
-      (by grw [card_filter_image_le f hA hB hC hsol, hcount, hδ])
+      ((Nat.cast_le.2 (card_filter_image_le f hA hB hC hsol)).trans (hcount.trans hδ))
   refine ⟨{a ∈ A | f a ∈ A'}, filter_subset _ _, {b ∈ B | f b ∈ B'}, filter_subset _ _,
     {c ∈ C | f c ∈ C'}, filter_subset _ _, ?_, ?_, ?_, ?_⟩
   · grw [card_sdiff_filter_le f (hf.mono hA), hAd, hε]
@@ -199,7 +199,7 @@ private lemma card_triangles_neg {G : Type*} [AddCommGroup G] [DecidableEq G] (A
     grind
 
 /-- The exponent `C p = 1 + 1 / c p` of Fox and Lovász is positive. -/
-lemma C_pos : 0 < ArithmeticTriangleRemovalInVectorSpaces.C p := by
+private lemma C_pos : 0 < ArithmeticTriangleRemovalInVectorSpaces.C p := by
   have := c_pos (Fact.out : p.Prime).two_le
   rw [ArithmeticTriangleRemovalInVectorSpaces.C]
   positivity
@@ -311,7 +311,7 @@ private lemma rpow_le_rpow_div {L η : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) (hη :
 
 /-- The polynomial modulus is at least a power of `η / L`: for `L ≥ 1`, `0 < η ≤ 1 / 2` and
 `C ≥ 0`, `(η / L) ^ (C * (66 + logb 2 p) + 5) ≤ delta p C L η`. -/
-lemma rpow_le_delta {L η : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1 / 2) :
+private lemma rpow_le_delta {L η : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L) (hη : 0 < η) (hη₁ : η ≤ 1 / 2) :
     (η / L) ^ (C * (66 + Real.logb 2 p) + 5) ≤ delta p C L η := by
   have hx : 0 < η / L := by positivity
   have hxη : η / L ≤ η := div_le_self hη.le hL

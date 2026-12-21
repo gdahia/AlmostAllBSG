@@ -108,17 +108,17 @@ lemma volume_cube (z : Fin d → ℤ) : volume (cube z) = 1 := by
   simp
 
 /-- Every point `x` lies in the cube of the lattice point `fun i ↦ ⌊x i⌋`. -/
-lemma mem_cube_floor (x : EuclideanSpace ℝ (Fin d)) : x ∈ cube fun i ↦ ⌊x i⌋ := by
+private lemma mem_cube_floor (x : EuclideanSpace ℝ (Fin d)) : x ∈ cube fun i ↦ ⌊x i⌋ := by
   simp [mem_cube, Int.floor_le, Int.lt_floor_add_one]
 
 /-- The only cube containing `x` is the cube of the lattice point `fun i ↦ ⌊x i⌋`. -/
-lemma eq_floor_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ cube z) :
-    z = fun i ↦ ⌊x i⌋ := by
+private lemma eq_floor_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ cube z) : z = fun i ↦ ⌊x i⌋ := by
   ext i
   exact (Int.floor_eq_iff.2 (mem_cube.1 hx i)).symm
 
 /-- The cubes of distinct lattice points are disjoint. -/
-lemma pairwiseDisjoint_cube (s : Set (Fin d → ℤ)) : s.PairwiseDisjoint cube := by
+private lemma pairwiseDisjoint_cube (s : Set (Fin d → ℤ)) : s.PairwiseDisjoint cube := by
   intro z _ w _ hzw
   rw [Function.onFun_apply, Set.disjoint_left]
   intro x hz hw
@@ -126,8 +126,8 @@ lemma pairwiseDisjoint_cube (s : Set (Fin d → ℤ)) : s.PairwiseDisjoint cube 
   exact hzw rfl
 
 /-- Every point of `cube z` lies within `√d` of `toE z`. -/
-lemma dist_toE_le_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ cube z) :
-    dist x (toE z) ≤ √d := by
+private lemma dist_toE_le_of_mem_cube {z : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ cube z) : dist x (toE z) ≤ √d := by
   rw [EuclideanSpace.dist_eq]
   gcongr
   grw [sum_le_card_nsmul _ _ 1]

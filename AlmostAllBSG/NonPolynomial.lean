@@ -48,7 +48,7 @@ namespace AlmostAllBSG
 all `A` and `B` with `#A = #B = N` and all `Γ ⊆ A ×ˢ B` with at least `(1 - δ) * N ^ 2` pairs and
 `#(restrictedSumset Γ) ≤ K * N`, there are `A' ⊆ A` and `B' ⊆ B` with at least `(1 - ε) * N`
 elements each such that `#(A' + B') ≤ #(restrictedSumset Γ) + ε * N`. -/
-def IsAlmostAllBSGModulus (G : Type*) [AddCommGroup G] [DecidableEq G] (K ε δ : ℝ) : Prop :=
+private def IsAlmostAllBSGModulus (G : Type*) [AddCommGroup G] [DecidableEq G] (K ε δ : ℝ) : Prop :=
   ∀ ⦃A B : Finset G⦄ ⦃Γ : Finset (G × G)⦄ ⦃N : ℕ⦄, #A = N → #B = N → Γ ⊆ A ×ˢ B →
     (1 - δ) * N ^ 2 ≤ #Γ → #(restrictedSumset Γ) ≤ K * N →
       ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - ε) * N ≤ #A' ∧ (1 - ε) * N ≤ #B' ∧
@@ -57,7 +57,7 @@ def IsAlmostAllBSGModulus (G : Type*) [AddCommGroup G] [DecidableEq G] (K ε δ 
 /-! ### Asymptotic inequalities in the dimension -/
 
 /-- For `r > 1`, eventually `c * d ^ i < r ^ d`. -/
-lemma eventually_mul_pow_lt_pow (c : ℝ) (i : ℕ) {r : ℝ} (hr : 1 < r) :
+private lemma eventually_mul_pow_lt_pow (c : ℝ) (i : ℕ) {r : ℝ} (hr : 1 < r) :
     ∀ᶠ d : ℕ in atTop, c * d ^ i < r ^ d := by
   filter_upwards [(tendsto_pow_const_div_const_pow_of_one_lt i hr).eventually
     (gt_mem_nhds (by positivity : (0 : ℝ) < 1 / (|c| + 1)))] with d hd
@@ -65,7 +65,7 @@ lemma eventually_mul_pow_lt_pow (c : ℝ) (i : ℕ) {r : ℝ} (hr : 1 < r) :
   nlinarith [le_abs_self c, (by positivity : (0 : ℝ) ≤ d ^ i)]
 
 /-- For `r ≥ 0`, eventually `c * r ^ d * d ^ i ≤ d ^ d`. -/
-lemma eventually_mul_pow_mul_pow_le (c : ℝ) {r : ℝ} (hr : 0 ≤ r) (i : ℕ) :
+private lemma eventually_mul_pow_mul_pow_le (c : ℝ) {r : ℝ} (hr : 0 ≤ r) (i : ℕ) :
     ∀ᶠ d : ℕ in atTop, c * r ^ d * d ^ i ≤ (d : ℝ) ^ d := by
   filter_upwards [eventually_mul_pow_lt_pow c i one_lt_two,
     tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * r)] with d h₁ h₂
@@ -300,7 +300,7 @@ lemma exists_counterexample :
 
 /-- A counterexample to Theorem 1.1 with constants `2 + ν ≤ K`, `ε'` and `δ'` bounds every modulus:
 if `IsAlmostAllBSGModulus ℤ K ε δ` with `ε ≤ ε'`, then `δ < δ'`. -/
-lemma lt_of_isAlmostAllBSGModulus {K ε δ ε' δ' ν : ℝ} {A : Finset ℤ} {Γ : Finset (ℤ × ℤ)}
+private lemma lt_of_isAlmostAllBSGModulus {K ε δ ε' δ' ν : ℝ} {A : Finset ℤ} {Γ : Finset (ℤ × ℤ)}
     (hΓA : Γ ⊆ A ×ˢ A) (hΓ : (1 - δ') * #A ^ 2 ≤ #Γ)
     (hΓν : #(restrictedSumset Γ) ≤ (2 + ν) * #A)
     (hA : ∀ A' ⊆ A, ∀ B' ⊆ A, (1 - ε') * #A ≤ #A' → (1 - ε') * #A ≤ #B' →
@@ -308,8 +308,8 @@ lemma lt_of_isAlmostAllBSGModulus {K ε δ ε' δ' ν : ℝ} {A : Finset ℤ} {�
     (hνK : 2 + ν ≤ K) (hεε' : ε ≤ ε') (h : IsAlmostAllBSGModulus ℤ K ε δ) : δ < δ' := by
   by_contra! hδ
   obtain ⟨A', hA', B', hB', h₁, h₂, h₃⟩ :=
-    h rfl rfl hΓA (by grw [← hδ]; exact hΓ) (by grw [hΓν, hνK])
-  have := hA A' hA' B' hB' (by grw [← hεε']; exact h₁) (by grw [← hεε']; exact h₂)
+    h rfl rfl hΓA (hΓ.trans' (by gcongr)) (hΓν.trans (by gcongr))
+  have := hA A' hA' B' hB' (h₁.trans' (by gcongr)) (h₂.trans' (by gcongr))
   grw [h₃, hεε'] at this
   exact lt_irrefl _ this
 
@@ -376,7 +376,7 @@ private lemma two_rpow_le_exp {L l x : ℝ} (hx : L / (40 * l) ≤ x) (h : 0 ≤
 /-- Theorem 1.4 of Shao, stated through `IsAlmostAllBSGModulus`: there is an absolute `c > 0` such
 that if `IsAlmostAllBSGModulus ℤ K ε δ` for `K > 2` and `ε > 0`, and `D = min (K - 2) 1 / ε` is
 large enough, then `δ ≤ exp (-c * log D ^ 2 / log (log D) ^ 2)`. -/
-lemma exists_forall_le_exp_of_isAlmostAllBSGModulus :
+private lemma exists_forall_le_exp_of_isAlmostAllBSGModulus :
     ∃ c > (0 : ℝ), ∃ D₀ : ℝ, ∀ K ε δ : ℝ, 2 < K → 0 < ε → D₀ ≤ min (K - 2) 1 / ε →
       IsAlmostAllBSGModulus ℤ K ε δ →
         δ ≤ exp (-c * log (min (K - 2) 1 / ε) ^ 2 / log (log (min (K - 2) 1 / ε)) ^ 2) := by

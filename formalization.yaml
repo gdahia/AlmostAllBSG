@@ -33,13 +33,26 @@ sources:
     location: "Theorems 1.1 and 1.4"
     relationship: "formalizes"
     note: >-
-      Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, on restricted sumsets
-      with |A +_Γ B| ≤ (3 - ε)N - 4, is out of scope. Theorem 1.1 in an
-      abelian group is proved from the triangle removal lemma and a cleanup lemma, rather than
-      through Freiman models. The counterexample behind Theorem 1.4 uses the lattice points of a
-      thin spherical shell in Z^d, with its caps in the direction of the first coordinate cut off,
-      in place of a discretized continuous shell, and maps them to Z by reading their coordinates
-      as digits in base 10M.
+      Published in Discrete Analysis (2019), Paper No. 12. Corollary 1.2, the consequence of
+      Theorem 1.1 in Z that deduces from Freiman's 3k - 4 theorem that A and B are almost contained
+      in short arithmetic progressions when |A +_Γ B| ≤ (3 - ε)N - 4, is out of scope. The proof of
+      Theorem 1.1 in an abelian group does not follow the one given in the paper but the
+      self-contained route that the paper only outlines in the remark that follows Corollary 2.6.
+      The paper deduces the arithmetic removal lemma in a set X of small doubling (Corollary 2.5)
+      from the arithmetic removal lemma in a finite abelian group (Theorem 2.3), through a dense
+      Freiman model of X (Proposition 2.1). The formalization proves it instead by the
+      combinatorial argument of Král, Serra and Vena, applied with Mathlib's triangle removal lemma
+      to a tripartite graph whose vertex classes are copies of X ∪ (X + X) rather than of the
+      group; the remark takes X + X. The removal lemma is applied with X a translate of the sumset
+      X₁ + Y₁ of the large subsets of A and B given by the covering bound, whose doubling is bounded
+      by the Plünnecke–Ruzsa inequality, where the paper takes X = A₀ ∪ B₀ ∪ C₀ and bounds
+      |X + X| by the Ruzsa triangle inequality. Theorem 1.1 in F_p^n follows the paper, through a
+      linear Freiman model in some F_p^m (Proposition 2.2) and the removal lemma of Fox and Lovász
+      (Theorem 2.4). The counterexample behind Theorem 1.4 uses the lattice points of a thin
+      spherical shell in Z^d, with its caps in the direction of the first coordinate cut off,
+      where the paper takes the points a of Z^d whose cube a/M + [0, 1/M]^d lies in the continuous
+      shell with the corners max |x_i| > 1 - d^(-10) cut off; as in the paper, it maps them to Z
+      by reading their coordinates as digits in base 10M.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "A combinatorial proof of the removal lemma for groups"
@@ -119,7 +132,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Six instructions in turn. The first asked the agent to copy the relevant results from the
+        Eight instructions in turn. The first asked the agent to copy the relevant results from the
         LargeSumsetsFromSmallSubsets repository, to complete them into a full formalization of
         Shao's paper, to leave the arithmetic removal lemma in vector spaces to a separate project
         that would be imported later, and to follow the Palomar submission standards. The second
@@ -130,6 +143,9 @@ automation:
         Theorem 1.1 with the modulus delta, Theorem 1.1 in F_p^n and Theorem 1.4, with the
         hypothesis of Theorem 1.4 written out. The sixth asked the agent to take the removal lemma
         from its public GitHub repository instead of a local checkout, under the same standards.
+        The seventh asked it to update the project to Lean and Mathlib v4.36.0, and the eighth to
+        the latest stable Lean toolchain, v4.37.1, and to make the project adhere to the Lean and
+        Palomar submission standards.
   spend_usd: "not tracked"
   notes: >-
     Claude Code wrote the Lean code, the README and this file at the request of Gabriel Dahia. The
@@ -139,33 +155,22 @@ automation:
     parallel on separate files to restyle the library proofs and docstrings. It then replaced the
     path dependency on ArithmeticTriangleRemovalInVectorSpaces by a git dependency on its public
     GitHub repository, with the commit pinned in lake-manifest.json, and updated the README and
-    this file. Every proof is checked by Lean.
+    this file. With each toolchain update, it moved Lean and Mathlib to the new release; the first
+    needed one proof repaired. For the second, the agent located the proof that the new Mathlib
+    broke in ArithmeticTriangleRemovalInVectorSpaces, and the maintainer ported that project to
+    the same release. The agent then made private the library results that no other module uses,
+    reduced the imports with lake shake, replaced simp only by simp in closing calls where the full
+    simp set works, and replaced rewrite chains inlined into other tactic steps by terms or by
+    separate steps. It also restated the results in the README in the form the maintainer uses,
+    and moved the account of the proof routes from the divergences to the note on Shao's paper, so
+    that the divergences list only differences in the statements. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Corollary 1.2, the consequence of Theorem 1.1 in Z that deduces from Freiman's 3k - 4 theorem
-    that A and B are almost contained in short arithmetic progressions when
-    |A +_Γ B| ≤ (3 - ε)N - 4, is not formalized. The proof of Theorem 1.1 in an abelian group does
-    not follow the one given in the paper but the self-contained route that the paper only outlines
-    in the remark that follows Corollary 2.6. The paper deduces the arithmetic removal lemma in a
-    set X of small doubling (Corollary 2.5) from the arithmetic removal lemma in a finite abelian
-    group (Theorem 2.3), through a dense Freiman model of X (Proposition 2.1). The formalization
-    proves it instead by the combinatorial argument of Král, Serra and Vena, applied with Mathlib's
-    triangle removal lemma to a tripartite graph whose vertex classes are copies of X ∪ (X + X)
-    rather than of the group; the remark takes X + X. The removal lemma is applied with X a
-    translate of the sumset X₁ + Y₁ of the large subsets of A and B given by the covering bound,
-    whose doubling is bounded by the Plünnecke–Ruzsa inequality, where the paper takes
-    X = A₀ ∪ B₀ ∪ C₀ and bounds |X + X| by the Ruzsa triangle inequality. Theorem 1.1 in F_p^n
-    follows the paper, through a linear Freiman model in some F_p^m (Proposition 2.2) and the
-    removal lemma of Fox and Lovász (Theorem 2.4). The counterexample behind Theorem 1.4 uses the
-    lattice points of a thin spherical shell in Z^d, with its caps in the direction of the first
-    coordinate cut off, where the paper takes the points a of Z^d whose cube a/M + [0, 1/M]^d lies
-    in the continuous shell with the corners max |x_i| > 1 - d^(-10) cut off; as in the paper, it
-    maps them to Z by reading their coordinates as digits in base 10M. Theorem 1.1 in an abelian
-    group uses the explicit modulus delta K ε of the Lean code, defined through Mathlib's triangle
-    removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper asserts that some δ > 0 exists
-    for all K ≥ 1 and 0 < ε < 1/2. Theorem 1.1 in F_p^n has δ = (ε/K)^(C_p(66 + log₂ p) + 5) for
-    0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
+    Theorem 1.1 in an abelian group uses the explicit modulus delta K ε of the Lean code, defined
+    through Mathlib's triangle removal bound, and assumes K ≥ 1 and 0 < ε ≤ 1, where the paper
+    asserts that some δ > 0 exists for all K ≥ 1 and 0 < ε < 1/2. Theorem 1.1 in F_p^n has
+    δ = (ε/K)^(C_p(66 + log₂ p) + 5) for 0 < ε ≤ 1/2, in place of (ε/K)^(O_p(1)), where
     C_p = 1 + 1/c_p is the exponent of Fox and Lovász. Theorem 1.4 assumes that the conclusion of
     Theorem 1.1 holds in Z with the constants K, ε and δ, for K > 2, ε > 0 and
     D = min(K - 2, 1)/ε at least an unspecified D₀, and gives an unspecified absolute c > 0.

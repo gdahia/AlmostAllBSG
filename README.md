@@ -1,13 +1,14 @@
 # On an almost all version of the Balog–Szemerédi–Gowers theorem
 
-Lean 4 formalisation of the main results of Xuancheng Shao,
+Lean 4 formalization of the main results of Xuancheng Shao,
 [*On an almost all version of the Balog–Szemerédi–Gowers theorem*](https://arxiv.org/abs/1811.10707),
-Discrete Analysis 2019:12: Theorem 1.1 in abelian groups and in $\mathbb{F}\_p^n$, and Theorem 1.4.
+Discrete Analysis 2019:12. Theorems 1 and 2 below are Theorem 1.1 of the paper in abelian groups and
+in $\mathbb{F}\_p^n$, and Theorem 3 is its Theorem 1.4.
 
 ## Results
 
-**Theorem 1** (`AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add`, Theorem 1.1 of
-the paper). Let $A$ and $B$ be finite subsets of an abelian group with
+**Theorem 1** (`AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add`). Let $A$ and $B$
+be finite subsets of an abelian group with
 $\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$ and
 $0 < \varepsilon \le 1$, and let $\Gamma \subseteq A \times B$. If
 $\left\lvert \Gamma\right\rvert \ge (1 - \Delta(K, \varepsilon)) N^2$ and
@@ -27,37 +28,35 @@ and $\tau$ is the bound `SimpleGraph.triangleRemovalBound` of the triangle remov
 Mathlib.
 
 **Theorem 2**
-(`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`, Theorem 1.1
-of the paper in $\mathbb{F}\_p^n$). Let $p$ be a prime, let $A$ and $B$ be subsets of
-$\mathbb{F}\_p^n$ with $\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$
-and $0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
+(`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`). Let $p$ be
+a prime, let $A$ and $B$ be subsets of $\mathbb{F}\_p^n$ with
+$\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$ and
+$0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
+$\left\lvert \Gamma\right\rvert \ge (1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}) N^2$ and
+$\left\lvert A +\_\Gamma B\right\rvert \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$
+with $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
 
-$$\left\lvert \Gamma\right\rvert \ge
-\left(1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}\right) N^2$$
+$$\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N,$$
 
-and $\left\lvert A +\_\Gamma B\right\rvert \le KN$, then there are $A' \subseteq A$ and
-$B' \subseteq B$ with
-$\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
-$\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N$, where
-$C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lovász and
+where $C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lovász and
 
 $$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right).$$
 
 **Theorem 3**
-(`AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`,
-Theorem 1.4 of the paper). There are $c > 0$ and $D_0$ such that the following holds. Let
-$K > 2$, $\varepsilon > 0$ and $\delta$ be real numbers with
-$D = \min(K - 2, 1)/\varepsilon \ge D_0$. If for all finite $A, B \subseteq \mathbb{Z}$ with
+(`AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`).
+Let $K > 2$, $\varepsilon > 0$ and $\delta$ be real numbers, and let
+$D = \min(K - 2, 1)/\varepsilon$. If $D \ge D_0$ and for all finite $A, B \subseteq \mathbb{Z}$ with
 $\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$ and every
 $\Gamma \subseteq A \times B$ with $\left\lvert \Gamma\right\rvert \ge (1 - \delta) N^2$ and
 $\left\lvert A +\_\Gamma B\right\rvert \le KN$ there are $A' \subseteq A$ and $B' \subseteq B$ with
 $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
 $\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N$, then
 
-$$\delta \le \exp\left(-c\thinspace \frac{\log^2 D}{(\log \log D)^2}\right).$$
+$$\delta \le \exp\left(-c\thinspace \frac{\log^2 D}{(\log \log D)^2}\right),$$
 
-So in $\mathbb{Z}$ the modulus $\delta$ of Theorem 1.1 cannot be polynomial in $\varepsilon$ and
-$K - 2$.
+where $c > 0$ and $D_0$ are absolute constants.
+
+So in $\mathbb{Z}$ the modulus of Theorem 1 cannot be polynomial in $\varepsilon$ and $K - 2$.
 
 [Solution.lean](AlmostAllBSGPalomar/Solution.lean) proves the statements of
 [Challenge.lean](AlmostAllBSGPalomar/Challenge.lean) by the library theorems.

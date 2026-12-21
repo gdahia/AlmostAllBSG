@@ -44,7 +44,7 @@ variable {d M : ℕ} {η : ℝ}
 
 /-- If `y ∉ T' + T'`, then at least half of the representations `y = x + (y - x)` with
 `x, y - x ∈ latticeShell d M η` have `x ∉ T'`. -/
-lemma card_filter_sub_mem_le_two_mul {T' : Finset (Fin d → ℤ)} {y : Fin d → ℤ}
+private lemma card_filter_sub_mem_le_two_mul {T' : Finset (Fin d → ℤ)} {y : Fin d → ℤ}
     (hy : y ∉ T' + T') :
     #{x ∈ latticeShell d M η | y - x ∈ latticeShell d M η} ≤
       2 * #{x ∈ latticeShell d M η \ T' | y - x ∈ latticeShell d M η} := by
@@ -65,7 +65,7 @@ lemma card_filter_sub_mem_le_two_mul {T' : Finset (Fin d → ℤ)} {y : Fin d �
 /-- Let `B ⊆ latticeShell d M η`, and let every `y ∈ Y` satisfy `4 * M ^ 2 - ‖toE y‖ ^ 2 ≤ ρ ^ 2`.
 Then the pairs `(y, x) ∈ Y ×ˢ B` with `y - x` in the shell number at most `#B * (2 * ρ + 1) ^ d`,
 since for each `x` the sums `y` lie within `ρ` of `2 * x`. -/
-lemma sum_card_filter_sub_mem_le {Y B : Finset (Fin d → ℤ)} (hB : B ⊆ latticeShell d M η)
+private lemma sum_card_filter_sub_mem_le {Y B : Finset (Fin d → ℤ)} (hB : B ⊆ latticeShell d M η)
     {ρ : ℝ} (hρ : 0 ≤ ρ) (hY : ∀ y ∈ Y, 4 * M ^ 2 - ‖toE y‖ ^ 2 ≤ ρ ^ 2) :
     (∑ y ∈ Y, #{x ∈ B | y - x ∈ latticeShell d M η} : ℝ) ≤ #B * (2 * ρ + 1) ^ d := by
   have h := sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := Y) (t := B)
@@ -120,7 +120,7 @@ private lemma le_sq_sub_sq_sub_of_norm_le (hη : 0 ≤ η) {c s : ℝ} (hc₁ : 
 Then every lattice point `y` with `‖toE y‖ ≤ 2 * M - s` has at least
 `c * η * M / 4 * unitBallVolume (d - 1) * √(s * M / 8) ^ (d - 3) * (c * η * M ^ 2 / 8)`
 representations `y = x + (y - x)` with `x, y - x` in the shell. -/
-lemma le_card_filter_sub_mem_of_norm_le (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ}
+private lemma le_card_filter_sub_mem_of_norm_le (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ}
     (hc : 0 < c) (hc₁ : c ≤ 1 / 2) (hs : c * η * M ≤ s) (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
     (hgap : η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
       (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2)
@@ -142,7 +142,7 @@ lemma le_card_filter_sub_mem_of_norm_le (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ 
 /-- The multiplicity `(4 * √(2 * M * s) + 1) ^ d` of the double count at scale `s` is at most
 `20 ^ d * (M ^ 3 / 8) * √(s * M / 8) ^ (d - 3)`, for `d ≥ 3`, `s ≤ 2 * M` and
 `1 ≤ 2 * M * s`. -/
-lemma four_mul_sqrt_add_one_pow_le (hd : 3 ≤ d) {s : ℝ} (hs₂ : s ≤ 2 * M)
+private lemma four_mul_sqrt_add_one_pow_le (hd : 3 ≤ d) {s : ℝ} (hs₂ : s ≤ 2 * M)
     (h1 : 1 ≤ 2 * M * s) :
     (4 * √(2 * M * s) + 1) ^ d ≤ 20 ^ d * (M ^ 3 / 8) * √(s * M / 8) ^ (d - 3) := by
   have hq : √(2 * M * s) = 4 * √(s * M / 8) := by
@@ -169,8 +169,8 @@ private lemma four_mul_sq_sub_sq_le {s Y : ℝ} (hs : 0 ≤ s) (hY : 2 * M - 2 *
 /-- The missing sums at one scale. Under the conditions of `le_card_filter_sub_mem_of_norm_le`, let
 `Y` be a set of sums `y ∉ T' + T'` with `2 * M - 2 * s ≤ ‖toE y‖ ≤ 2 * M - s`. Then
 `#Y * (c ^ 2 * η ^ 2 * unitBallVolume (d - 1)) ≤ 8 * 20 ^ d * #(latticeShell d M η \ T')`. -/
-lemma card_mul_le_of_norm_mem_Icc (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ} (hc : 0 < c)
-    (hc₁ : c ≤ 1 / 2) (hs : c * η * M ≤ s) (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
+private lemma card_mul_le_of_norm_mem_Icc (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η ≤ 1) {c s : ℝ}
+    (hc : 0 < c) (hc₁ : c ≤ 1 / 2) (hs : c * η * M ≤ s) (hs₂ : s ≤ 2 * M) (hsd : 8 * √d ≤ s)
     (h1 : 1 ≤ 2 * M * s)
     (hgap : η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
       (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2)
@@ -208,7 +208,7 @@ lemma card_mul_le_of_norm_mem_Icc (hd : 3 ≤ d) (hη : 0 ≤ η) (hη₁ : η �
 /-- If `2 * M < 2 ^ K * s₀`, then every sum `y ∈ (L + L) \ (T' + T')` either has
 `2 * M - s₀ < ‖toE y‖`, or lies at some dyadic scale `s = 2 ^ k * s₀` with `k < K`, in the sense
 that `2 * M - 2 * s ≤ ‖toE y‖ ≤ 2 * M - s`. -/
-lemma sdiff_subset_union_biUnion {L T' : Finset (Fin d → ℤ)} {s₀ : ℝ} {K : ℕ}
+private lemma sdiff_subset_union_biUnion {L T' : Finset (Fin d → ℤ)} {s₀ : ℝ} {K : ℕ}
     (hK : 2 * M < 2 ^ K * s₀) :
     (L + L) \ (T' + T') ⊆ {y ∈ L + L | 2 * M - s₀ < ‖toE y‖} ∪
       (range K).biUnion fun k ↦ {y ∈ (L + L) \ (T' + T') |
@@ -230,7 +230,8 @@ lemma sdiff_subset_union_biUnion {L T' : Finset (Fin d → ℤ)} {s₀ : ℝ} {K
 
 /-- For `η ≤ 1 / 4` and `20 * √d ≤ η * M`, the gap condition of
 `le_card_filter_sub_mem_of_norm_le` holds. -/
-lemma le_sub_sq_sub_sq_of_mul_sqrt_le (hη : 0 < η) (hη₁ : η ≤ 1 / 4) (hM : 20 * √d ≤ η * M) :
+private lemma le_sub_sq_sub_sq_of_mul_sqrt_le (hη : 0 < η) (hη₁ : η ≤ 1 / 4)
+    (hM : 20 * √d ≤ η * M) :
     η * M ^ 2 / 2 + 3 / 4 * η * M ^ 2 + η ^ 2 * M ^ 2 / 64 ≤
       (M - √d) ^ 2 - ((1 - η) * M + √d) ^ 2 := by
   nlinarith [mul_le_mul_of_nonneg_right hM (Nat.cast_nonneg (α := ℝ) M),
