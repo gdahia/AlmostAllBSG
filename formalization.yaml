@@ -6,14 +6,15 @@ project:
   description: >-
     Lean 4 formalization of the main results of Xuancheng Shao, On an almost all version of the
     Balog–Szemerédi–Gowers theorem (arXiv:1811.10707), except Corollary 1.2. Theorem 1.1 is proved
-    in every abelian group with an explicit modulus: if |A| = |B| = N, Γ ⊆ A × B has at least
-    (1 - δ)N² pairs and the restricted sumset of Γ has at most KN elements, then there are A' ⊆ A
-    and B' ⊆ B with at least (1 - ε)N elements each and |A' + B'| at most the size of the
-    restricted sumset plus εN, where δ is given in terms of Mathlib's triangle removal bound. In
-    F_p^n, Theorem 1.1 is proved with δ = (ε/K)^(C_p(66 + log₂ p) + 5), where C_p is the exponent
-    of the arithmetic removal lemma of Fox and Lovász. Theorem 1.4 is proved in Z: there is an
-    absolute c > 0 such that every δ that works in Theorem 1.1 in Z for K > 2 and ε > 0 satisfies
-    δ ≤ exp(-c log² D / log² log D), where D = min(K - 2, 1)/ε is large.
+    in every abelian group: for all K ≥ 1 and 0 < ε ≤ 1 there is δ > 0 such that if |A| = |B| = N,
+    Γ ⊆ A × B has at least (1 - δ)N² pairs and the restricted sumset of Γ has at most KN elements,
+    then there are A' ⊆ A and B' ⊆ B with at least (1 - ε)N elements each and |A' + B'| at most
+    the size of the restricted sumset plus εN. The formal statement gives δ explicitly in terms of
+    Mathlib's triangle removal bound. Theorem 1.1 is also proved in F_p^n, where the arithmetic
+    removal lemma of Fox and Lovász makes the dependence of δ on ε optimal: δ is polynomial in
+    ε/K. Theorem 1.4 is proved in Z: there is an absolute c > 0 such that every δ that works in
+    Theorem 1.1 in Z for K > 2 and ε > 0 satisfies δ ≤ exp(-c log² D / log² log D), where
+    D = min(K - 2, 1)/ε is large.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"

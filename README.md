@@ -7,40 +7,25 @@ in $\mathbb{F}\_p^n$, and Theorem 3 is its Theorem 1.4.
 
 ## Results
 
-**Theorem 1** (`AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add`). Let $A$ and $B$
-be finite subsets of an abelian group with
-$\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$ and
-$0 < \varepsilon \le 1$, and let $\Gamma \subseteq A \times B$. If
-$\left\lvert \Gamma\right\rvert \ge (1 - \Delta(K, \varepsilon)) N^2$ and
-$\left\lvert A +\_\Gamma B\right\rvert \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$
-with $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
+**Theorem 1** (`AlmostAllBSG.exists_subset_card_add_le_card_restrictedSumset_add`). For all
+$K \ge 1$ and $0 < \varepsilon \le 1$ there is $\delta > 0$ such that the following holds. Let $A$
+and $B$ be finite subsets of an abelian group with
+$\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, and let $\Gamma \subseteq A \times B$. If
+$\left\lvert \Gamma\right\rvert \ge (1 - \delta) N^2$ and
+$\left\lvert A +\_\Gamma B\right\rvert \le KN$, then there are $A' \subseteq A$ and
+$B' \subseteq B$ with $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$
+and
 
 $$\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N,$$
 
 where $A +\_\Gamma B = \lbrace a + b : (a, b) \in \Gamma\rbrace$ is the restricted sumset
-(`AlmostAllBSG.restrictedSumset`),
-
-$$\Delta(L, \eta) = \min\left\lbrace \frac{\eta}{16},\ \frac{1}{4}\thinspace
-R\left(16 (4L^3)^7, \frac{\eta}{8L^3}\right)\right\rbrace, \qquad
-R(K, \varepsilon) = \frac{1}{2}\thinspace \tau\left(\frac{\varepsilon}{36 (1 + K)^2}\right),$$
-
-and $\tau$ is the bound `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in
-Mathlib.
+(`AlmostAllBSG.restrictedSumset`). The formal statement gives $\delta$ explicitly in terms of the
+bound `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in Mathlib.
 
 **Theorem 2**
-(`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`). Let $p$ be
-a prime, let $A$ and $B$ be subsets of $\mathbb{F}\_p^n$ with
-$\left\lvert A\right\rvert = \left\lvert B\right\rvert = N$, let $K \ge 1$ and
-$0 < \varepsilon \le 1/2$, and let $\Gamma \subseteq A \times B$. If
-$\left\lvert \Gamma\right\rvert \ge (1 - (\varepsilon / K)^{C_p (66 + \log_2 p) + 5}) N^2$ and
-$\left\lvert A +\_\Gamma B\right\rvert \le KN$, then there are $A' \subseteq A$ and $B' \subseteq B$
-with $\left\lvert A'\right\rvert, \left\lvert B'\right\rvert \ge (1 - \varepsilon) N$ and
-
-$$\left\lvert A' + B'\right\rvert \le \left\lvert A +\_\Gamma B\right\rvert + \varepsilon N,$$
-
-where $C_p = 1 + 1/c_p$ is the exponent of the arithmetic removal lemma of Fox and Lovász and
-
-$$p^{1 - c_p} = \inf_{0 < x < 1} x^{-(p-1)/3} \left(1 + x + \cdots + x^{p-1}\right).$$
+(`AlmostAllBSG.VectorSpace.exists_subset_card_add_le_card_restrictedSumset_add_of_rpow`) is
+Theorem 1 in $\mathbb{F}\_p^n$, where the arithmetic removal lemma of Fox and Lovász makes the
+dependence of $\delta$ on $\varepsilon$ optimal: $\delta$ is polynomial in $\varepsilon / K$.
 
 **Theorem 3**
 (`AlmostAllBSG.exists_forall_le_exp_of_forall_exists_subset_card_add_le_card_restrictedSumset_add`).
@@ -56,7 +41,7 @@ $$\delta \le \exp\left(-c\thinspace \frac{\log^2 D}{(\log \log D)^2}\right),$$
 
 where $c > 0$ and $D_0$ are absolute constants.
 
-So in $\mathbb{Z}$ the modulus of Theorem 1 cannot be polynomial in $\varepsilon$ and $K - 2$.
+So in $\mathbb{Z}$ the $\delta$ of Theorem 1 cannot be polynomial in $\varepsilon$ and $K - 2$.
 
 [Solution.lean](AlmostAllBSGPalomar/Solution.lean) proves the statements of
 [Challenge.lean](AlmostAllBSGPalomar/Challenge.lean) by the library theorems.
@@ -66,9 +51,9 @@ So in $\mathbb{Z}$ the modulus of Theorem 1 cannot be polynomial in $\varepsilon
 | Files in `AlmostAllBSG/` | Contents |
 | --- | --- |
 | `ArithmeticRemoval/TripartiteGraph.lean` | The tripartite graph of Král, Serra and Vena attached to $a + b = c$ |
-| `ArithmeticRemoval.lean` | $R(K, \varepsilon)$, removable sets and the arithmetic removal lemma in a set of small doubling |
+| `ArithmeticRemoval.lean` | The constant $R(K, \varepsilon)$ of the removal lemma, removable sets and the arithmetic removal lemma in a set of small doubling |
 | `Cleanup.lean` | The cleanup lemma and an elementary covering bound |
-| `AbelianGroup.lean` | $\Delta(L, \eta)$, the restricted sumset and Theorem 1 |
+| `AbelianGroup.lean` | The explicit $\delta$ of Theorem 1, the restricted sumset and Theorem 1 |
 | `FreimanModel.lean` | Linear Freiman models of sets of small doubling in $\mathbb{F}\_p^n$ |
 | `VectorSpace.lean` | The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ and Theorem 2 |
 | `EuclideanSpace/Volume.lean` | Volumes of balls and of slabs of annuli in Euclidean space |
