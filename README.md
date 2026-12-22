@@ -54,7 +54,7 @@ So in $\mathbb{Z}$ the $\delta$ of Theorem 1 cannot be polynomial in $\varepsilo
 | `ArithmeticRemoval.lean` | The constant $R(K, \varepsilon)$ of the removal lemma, removable sets and the arithmetic removal lemma in a set of small doubling |
 | `Cleanup.lean` | The cleanup lemma and an elementary covering bound |
 | `AbelianGroup.lean` | The explicit $\delta$ of Theorem 1, the restricted sumset and Theorem 1 |
-| `FreimanModel.lean` | Linear Freiman models of sets of small doubling in $\mathbb{F}\_p^n$ |
+| `FreimanModel.lean` | Linear maps for models of sets of small doubling in $\mathbb{F}\_p^n$ |
 | `VectorSpace.lean` | The arithmetic removal lemma of Fox and Lovász in $\mathbb{F}\_p^n$ and Theorem 2 |
 | `EuclideanSpace/Volume.lean` | Volumes of balls and of slabs of annuli in Euclidean space |
 | `EuclideanSpace/LatticePoint.lean` | Counting lattice points by volume |

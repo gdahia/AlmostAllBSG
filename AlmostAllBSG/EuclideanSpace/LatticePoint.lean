@@ -72,21 +72,6 @@ lemma toE_zero : toE (0 : Fin d → ℤ) = 0 := by
   ext i
   simp
 
-/-- `toE` commutes with scalar multiplication by integers. -/
-lemma toE_zsmul (n : ℤ) (z : Fin d → ℤ) : toE (n • z) = (n : ℝ) • toE z := by
-  ext i
-  simp
-
-/-- `toE` is injective. -/
-lemma toE_injective : Function.Injective (toE (d := d)) := by
-  intro z w h
-  ext i
-  simpa using congrArg (· i) h
-
-/-- The squared norm of `toE z` is the sum of the squares of the coordinates of `z`. -/
-lemma norm_toE_sq (z : Fin d → ℤ) : ‖toE z‖ ^ 2 = ∑ i, (z i : ℝ) ^ 2 := by
-  simp [EuclideanSpace.real_norm_sq_eq]
-
 /-- The half-open unit cube `z + [0, 1) ^ d` with lower corner at the lattice point `z`. -/
 def cube (z : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   WithLp.ofLp ⁻¹' Set.univ.pi fun i ↦ Set.Ico (z i : ℝ) (z i + 1)

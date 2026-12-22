@@ -17,15 +17,15 @@ For a lattice point `y`, the lattice points `x` with `x` and `y - x` both in the
 
 * If `x` and `y - x` lie in the shell, then `‖2 * x - y‖ ^ 2 ≤ 4 * M ^ 2 - ‖y‖ ^ 2` by the
   parallelogram identity. So when `‖y‖` is close to `2 * M`, the points `x` lie close to `y / 2`.
-  This is Lemma 4.4 of Shao.
+  This is the estimate in the proof of Lemma 4.6 of Shao.
 * The lens contains many lattice points. After a rotation taking `y` to the first coordinate axis,
   it contains a set of the form `AlmostAllBSG.slabAnnulus`, whose volume
-  `AlmostAllBSG.le_volume_slabAnnulus` bounds from below. This is Lemma 4.3 of Shao.
+  `AlmostAllBSG.le_volume_slabAnnulus` bounds from below. This is Lemma 4.4 of Shao.
 
 ## Main statements
 
-* `AlmostAllBSG.Shell.norm_two_mul_sub_sq_le`: Lemma 4.4 of Shao.
-* `AlmostAllBSG.Shell.le_card_filter_sub_mem_latticeShell`: Lemma 4.3 of Shao.
+* `AlmostAllBSG.Shell.norm_two_mul_sub_sq_le`: the estimate in the proof of Lemma 4.6 of Shao.
+* `AlmostAllBSG.Shell.le_card_filter_sub_mem_latticeShell`: Lemma 4.4 of Shao.
 -/
 
 @[expose] public section

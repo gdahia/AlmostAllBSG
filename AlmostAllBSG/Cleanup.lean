@@ -38,8 +38,6 @@ representations as `p₁ + p₂ - p₃` with `p₁, p₂, p₃ ∈ P`.
 
 * `AlmostAllBSG.Cleanup.exists_subset_card_sdiff_le_card_add_le_of_isRemovable`: the sharp
   cleanup, for any removal threshold.
-* `AlmostAllBSG.Cleanup.exists_subset_card_sdiff_le_card_add_le`: the sharp cleanup, with the
-  threshold of the arithmetic removal lemma.
 * `AlmostAllBSG.Cleanup.exists_subset_card_sdiff_le_card_add_mul_le`: the crude cleanup.
 -/
 
@@ -226,21 +224,6 @@ lemma exists_subset_card_sdiff_le_card_add_le_of_isRemovable {X Y P : Finset G}
   · grw [card_le_card (vadd_add_vadd_subset (P := P) hA' hB' hfree), card_union_le]
     push_cast
     grw [card_vadd_finset, hCdel, hdel]
-
-/-- **The cleanup lemma.** If all but a `δ` proportion of the pairs of `X ×ˢ Y` have their sum in
-`P`, and if `#(X + Y)` is at most `D * min #X #Y`, then removing a `ρ`-fraction of `min #X #Y`
-elements from `X` and from `Y` leaves a pair whose whole sumset exceeds `P` by at most
-`ρ * min #X #Y` elements. The removal property comes from the arithmetic removal lemma. -/
-lemma exists_subset_card_sdiff_le_card_add_le {X Y P : Finset G} (hX : X.Nonempty)
-    (hY : Y.Nonempty) {D ρ δ : ℝ} (hD : 1 ≤ D) (hρ : 0 < ρ)
-    (hS : #(X + Y) ≤ D * min (#X : ℝ) #Y)
-    (hδ' : δ ≤ ArithmeticRemoval.removalConst (16 * D ^ 7) (ρ / D))
-    (hbad : #{p ∈ X ×ˢ Y | p.1 + p.2 ∉ P} ≤ δ * (#X * #Y)) :
-    ∃ X₀ ⊆ X, ∃ Y₀ ⊆ Y, #(X \ X₀) ≤ ρ * min (#X : ℝ) #Y ∧ #(Y \ Y₀) ≤ ρ * min (#X : ℝ) #Y ∧
-      #(X₀ + Y₀) ≤ #P + ρ * min (#X : ℝ) #Y := by
-  refine exists_subset_card_sdiff_le_card_add_le_of_isRemovable hX hY hD hρ hS ?_ hbad
-  intro Z hZ
-  exact (ArithmeticRemoval.isRemovable_removalConst (by positivity) hZ (by positivity)).mono hδ'
 
 /-! ### The crude covering bound -/
 
